@@ -154,6 +154,10 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
 #home button{width:min(260px,100%);padding:14px;font-size:17px}
 #myBox{width:min(520px,100%);border:1px solid #2e5082;border-radius:10px;padding:8px}#myBox summary{cursor:pointer;font-weight:bold}
 #myList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#home #myList button{width:auto;padding:6px 9px;font-size:12px}#home #myList button.on{background:#084c61;border-color:#00f0ff;box-shadow:0 0 10px rgba(0,240,255,.5)}
+.card.amino-card{border:2px solid #34d399;box-shadow:inset 0 0 12px rgba(52,211,153,.18),0 0 10px rgba(52,211,153,.3)}
+.amino-tag{font-size:9px;font-weight:900;color:#052e1f;background:#6ee7b7;border-radius:6px;padding:1px 5px}
+.amino-text{color:#a7f3d0;border-color:rgba(167,243,208,.4);background:rgba(16,185,129,.15)}
+.lv-head td{background:#1a2744;color:#ffd166;font-weight:bold;position:sticky;top:34px;z-index:1;border-top:2px solid #2e5082}
 .online{display:flex;flex-direction:column;gap:8px;width:min(260px,100%)}.online button{width:100%!important}#roomInput{text-align:center;font-size:17px;min-width:0;text-transform:uppercase}#roomStatus{max-width:340px;color:#ffd166;font-weight:bold;user-select:text}
 #home{justify-content:safe center}
 </style>
@@ -218,6 +222,7 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
       <button class="btn-sm" onclick="filterRecipes('AROMATIC', this)">芳香族・スチレン</button>
       <button class="btn-sm" onclick="filterRecipes('POLYMER', this)">🛡️ 高分子ポリマー (RANK 1〜8)</button>
     </div>
+    <select id="recipeLevelFilter" class="recipe-search" onchange="renderRecipeTable()" aria-label="レベルで絞り込み"></select>
     <input type="text" class="recipe-search" id="recipeSearchInput" placeholder="化合物名・試薬で検索..." oninput="renderRecipeTable()">
   </div>
   <div class="recipe-table-wrap">
@@ -281,7 +286,7 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
 <section class="panel">
   <div class="panel-header">
     <div class="panel-title">MAIN HAND（化合物・高分子） <span class="count-pill" id="mainHandCount">0 / 6 (退却上限 8)</span></div>
-    <span class="hint-text">ダメージ=Lv×5 ｜ シールドはRANK以下のLvを防ぐ</span>
+    <span class="hint-text">ダメージ=Lv×5 ｜ シールドはRANK以下のLvを防ぐ ｜ アミノ酸を一緒に攻撃に出すと有効Lv+CLASS</span>
   </div>
   <div class="card-grid" id="mainHandGrid"></div>
 </section>
@@ -299,6 +304,8 @@ main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:
 <script>
 const M = (id,name,formula,lv,emoji) => ({id,name,formula,kind:"molecule",lv,emoji});
 const P = (id,name,formula,rank,counterDmg,emoji) => ({id,name,formula,kind:"polymer",rank,counterDmg,emoji});
+// アミノ酸＝別種カード（kind:"amino"）。クラス＝合成最小回数−1＝Lv−2
+const AA = (id,name,formula,lv,cls,emoji) => ({id,name,formula,kind:"amino",lv,cls:lv-2,emoji});
 const COMPOUNDS = [
   M("methane","メタン","CH₄",1,"💨"), M("ethane","エタン","C₂H₆",1,"🫧"), M("propane","プロパン","C₃H₈",1,"🔥"),
   M("ethylene","エチレン","C₂H₄",1,"🔗"), M("propene","プロペン","C₃H₆",1,"⛓️"), M("acetylene","アセチレン","C₂H₂",1,"⚡"),
@@ -331,6 +338,15 @@ const COMPOUNDS = [
   M("naphthalene","ナフタレン","C₁₀H₈",5,"🧿"), M("naphthol","2-ナフトール","C₁₀H₇OH",6,"🟫"),
   M("sudan1","スダンⅠ（アゾ染料）","C₁₆H₁₂N₂O",9,"🟧"), M("orange2","オレンジⅡ（アゾ染料）","C₁₆H₁₁N₂NaO₄S",10,"🍊"),
   P("aramid","アラミド繊維","-(NH(CH₂)₆NHCO-C₆H₄-CO)n-",8,35,"🧶"),
+  M("dimethylaniline","N,N-ジメチルアニリン","C₆H₅N(CH₃)₂",4,"🟫"), M("anthranilicacid","アントラニル酸","C₇H₇NO₂",6,"🟪"),
+  M("methylorange","メチルオレンジ（指示薬）","C₁₄H₁₄N₃NaO₃S",8,"🟠"), M("methylred","メチルレッド（指示薬）","C₁₅H₁₅N₃O₂",10,"🔴"),
+  M("acrylonitrile","アクリロニトリル","CH₂=CH-CN",2,"🧪"),
+  AA("glycine","グリシン","H₂NCH₂COOH",3,0,"🧬"), AA("alanine","アラニン","H₂NCH(CH₃)COOH",3,0,"🧬"),
+  AA("asparticacid","アスパラギン酸","HOOCCH₂CH(NH₂)COOH",3,0,"🧬"), AA("betaalanine","β-アラニン","H₂NCH₂CH₂COOH",3,0,"🧬"),
+  AA("serine","セリン","H₂NCH(CH₂OH)COOH",5,0,"🧬"), AA("threonine","トレオニン","H₂NCH(CH(OH)CH₃)COOH",5,0,"🧬"),
+  P("pan","ポリアクリロニトリル（アクリル繊維）","-(CH₂-CH(CN))n-",2,5,"🧵"),
+  P("nbr","ニトリルゴム（NBR）","-(CH₂-CH=CH-CH₂)n-(CH₂-CH(CN))m-",5,20,"🧤"),
+  P("abs","ABS樹脂","アクリロニトリル・ブタジエン・スチレン共重合体",6,25,"🧱"),
   P("polyethylene","ポリエチレン","-(CH₂-CH₂)n-",1,0,"🛡️"),
   P("polypropylene","ポリプロピレン","-(CH₂-CH(CH₃))n-",1,0,"🛡️"),
   P("polystyrene","ポリスチレン","-(CH₂-CH(C₆H₅))n-",2,5,"🔰"),
@@ -348,17 +364,76 @@ const REAGENTS = [
   S("sulfuric","濃硫酸","H₂SO₄","🧪"), S("mercury_cat","硫酸水銀","HgSO₄ / H₂SO₄","⚗️"), S("phosphoric_cat","リン酸触媒","H₃PO₄","🧲"),
   S("kmno4","過マンガン酸カリウム","KMnO₄","🟪"), S("mixed_acid","混酸","HNO₃ / H₂SO₄","🔥"), S("methylchloride_alcl3","塩化メチル","CH₃Cl / AlCl₃","⚗️"),
   S("sn_hcl","Sn/HCl","スズ・濃塩酸","🔩"), S("naoh","水酸化ナトリウム","NaOH（選択式）","🧼"), S("ozone","オゾン（分解）","O₃ → Zn","🌀"), S("ammonia","アンモニア","NH₃","💨"), S("tollens","アンモニア性硝酸銀","[Ag(NH₃)₂]⁺","🥈"), S("fehling","フェーリング液","Cu²⁺ / 塩基性","🟦"),
-  S("nano2_naoh","NaNO₂/NaOH","亜硝酸ナトリウム・NaOH","🧡"), S("heat","加熱","HEAT / Δ","♨️"), S("polymerization","重合","POLYMERIZATION","🧬")
+  S("nano2_naoh","NaNO₂/NaOH","亜硝酸ナトリウム・NaOH","🧡"), S("heat","加熱","HEAT / Δ","♨️"), S("polymerization","重合","POLYMERIZATION","🧬"), S("hcn","シアン化水素","HCN","☠️")
 ];
 
 const NAOH_MODES=[S("naoh","水ナト","NaOH","🧼"), S("naoh_co2","水ナト+CO₂","NaOH / CO₂","🫧"), S("naoh_i2","水ナト+ヨウ素","NaOH / I₂","🟣")];
 const HEAL=10;
 const STRUCT={"methane": "H₃C–H", "ethane": "H₃C–CH₃", "propane": "H₃C–CH₂–CH₃", "ethylene": "H₂C=CH₂", "propene": "H₂C=CH–CH₃", "acetylene": "HC≡CH", "benzene": "⬡（ベンゼン環：C₆H₆）", "methanol": "H₃C–OH", "ethyleneoxide": "H₂C–CH₂ を O が橋かけした三員環\\n（H₂C–O–CH₂ 環）", "ethyleneglycol": "HO–CH₂–CH₂–OH", "bromoethane": "H₃C–CH₂–Br", "ethanol": "H₃C–CH₂–OH", "acetaldehyde": "H₃C–CH=O", "formaldehyde": "H₂C=O", "formicacid": "H–C(=O)–OH", "methylformate": "H–C(=O)–O–CH₃", "cumene": "⬡–CH(CH₃)₂", "nitrobenzene": "⬡–NO₂", "benzenesulfonicacid": "⬡–SO₃H", "toluene": "⬡–CH₃", "styrene": "⬡–CH=CH₂", "aceticacid": "H₃C–C(=O)–OH", "diethylether": "H₃C–CH₂–O–CH₂–CH₃", "phenol": "⬡–OH", "acetone": "H₃C–C(=O)–CH₃", "methylacetate": "H₃C–C(=O)–O–CH₃", "benzoicacid": "⬡–COOH", "aniline": "⬡–NH₂", "pxylene": "H₃C–⬡–CH₃（パラ：1,4位）", "ethylacetate": "H₃C–C(=O)–O–CH₂–CH₃", "aceticanhydride": "H₃C–C(=O)–O–C(=O)–CH₃", "salicylicacid": "HO–⬡–COOH（オルト：隣り合う位置）", "terephthalicacid": "HOOC–⬡–COOH（パラ：1,4位）", "parahydroxyazobenzene": "HO–⬡–N=N–⬡（OHはパラ位）", "methylsalicylate": "HO–⬡–C(=O)–O–CH₃（オルト）", "acetylsalicylicacid": "CH₃C(=O)O–⬡–COOH（オルト）", "combustion": "O=C=O ＋ H–O–H\\n（二酸化炭素と水）", "tnt": "⬡（1位CH₃、2・4・6位に NO₂）\\n2,4,6-トリニトロトルエン", "picricacid": "⬡（1位OH、2・4・6位に NO₂）\\n2,4,6-トリニトロフェノール", "pnitrophenol": "HO–⬡–NO₂（パラ）", "paminophenol": "HO–⬡–NH₂（パラ）", "acetaminophen": "HO–⬡–NH–C(=O)–CH₃（パラ）", "cyclohexane": "(CH₂)₆ の六員環（すべて単結合）", "cyclohexene": "六員環（1か所だけ C=C）", "bromocyclohexane": "六員環 C₆H₁₁–Br", "cyclohexanol": "六員環 C₆H₁₁–OH", "cyclohexanone": "六員環のうち1か所が C=O", "benzaldehyde": "⬡–CH=O", "hexanedial": "O=CH–(CH₂)₄–CH=O", "adipicacid": "HOOC–(CH₂)₄–COOH", "hexanediimine": "HN=CH–(CH₂)₄–CH=NH", "hmda": "H₂N–(CH₂)₆–NH₂", "sulfanilicacid": "H₂N–⬡–SO₃H（パラ）", "sulfanilamide": "H₂N–⬡–SO₂–NH₂（パラ）", "allylbromide": "H₂C=CH–CH₂–Br", "allylalcohol": "H₂C=CH–CH₂–OH", "glycerol": "HO–CH₂–CH(OH)–CH₂–OH", "nitroglycerin": "O₂N–O–CH₂–CH(O–NO₂)–CH₂–O–NO₂", "oxylene": "⬡（隣り合う2か所に CH₃：オルト）", "phthalicacid": "⬡（隣り合う2か所に COOH：オルト）", "phthalicanhydride": "⬡の隣り合う2か所に\\n–C(=O)–O–C(=O)– の五員環が縮合", "alkyd": "フタル酸とグリセリンがエステル結合でつながった網目状ポリエステル\\n–[O–CH₂–CH(–)–CH₂–O–C(=O)–⬡–C(=O)]n–", "maleicanhydride": "HC=CH の両端に –C(=O)–O–C(=O)– がつながる五員環", "butadiene": "H₂C=CH–CH=CH₂", "isoprene": "H₂C=C(CH₃)–CH=CH₂", "polyisoprene": "–[CH₂–C(CH₃)=CH–CH₂]n–", "polybutadiene": "–[CH₂–CH=CH–CH₂]n–", "sbr": "–[CH₂–CH=CH–CH₂]n–[CH₂–CH(⬡)]m–", "naphthalene": "⬡⬡（ベンゼン環2つが1辺を共有）", "naphthol": "ナフタレンの2位に –OH", "sudan1": "⬡–N=N–（ナフタレン1位）、2位に –OH\\n1-フェニルアゾ-2-ナフトール", "orange2": "NaO₃S–⬡–N=N–（ナフタレン1位）、2位に –OH", "polyethylene": "–[CH₂–CH₂]n–", "polypropylene": "–[CH₂–CH(CH₃)]n–", "polystyrene": "–[CH₂–CH(⬡)]n–", "polyvinylacetate": "–[CH₂–CH(O–C(=O)–CH₃)]n–", "phenolresin": "フェノールの環どうしが –CH₂– でつながった網目構造", "polyvinylalcohol": "–[CH₂–CH(OH)]n–", "pet": "–[O–CH₂CH₂–O–C(=O)–⬡–C(=O)]n–", "nylon66": "–[NH–(CH₂)₆–NH–C(=O)–(CH₂)₄–C(=O)]n–", "vinylon": "PVAのOH2つが –O–CH₂–O– で橋かけ（アセタール化）", "aramid": "–[NH–(CH₂)₆–NH–C(=O)–⬡–C(=O)]n–\\n（テレフタル酸由来の環がパラ位）", "water": "H–O–H", "hydrogen": "H–H", "oxygen": "O=O", "bromine": "Br–Br", "sulfuric": "HO–S(=O)₂–OH", "mercury_cat": "HgSO₄（硫酸水銀）＋ H₂SO₄", "phosphoric_cat": "O=P(OH)₃", "kmno4": "K⁺ ［MnO₄］⁻", "mixed_acid": "HO–NO₂（硝酸）＋ H₂SO₄", "methylchloride_alcl3": "H₃C–Cl（AlCl₃が触媒）", "sn_hcl": "Sn ＋ HCl（還元剤）", "naoh": "Na⁺ OH⁻", "naoh_co2": "Na⁺ OH⁻ ＋ O=C=O", "naoh_i2": "Na⁺ OH⁻ ＋ I–I", "ozone": "O₃（O=O⁺–O⁻）→ Zn で還元", "ammonia": "NH₃", "tollens": "［H₃N–Ag–NH₃］⁺", "fehling": "Cu²⁺（酒石酸イオンと錯体）", "nano2_naoh": "Na⁺ NO₂⁻ ＋ NaOH", "heat": "（加熱：構造式なし）", "polymerization": "（重合：構造式なし）"};
+Object.assign(STRUCT,{"dimethylaniline": "⬡–N(CH₃)₂", "anthranilicacid": "⬡（隣り合う位置に –NH₂ と –COOH：オルト）", "methylorange": "NaO₃S–⬡–N=N–⬡–N(CH₃)₂（どちらの環もパラ位）", "methylred": "HOOC–⬡–N=N–⬡–N(CH₃)₂\\n（COOHはアゾ基のオルト位、N(CH₃)₂はパラ位）"});
+Object.assign(STRUCT,{"hcn": "H–C≡N", "acrylonitrile": "H₂C=CH–C≡N", "glycine": "H₂N–CH₂–COOH", "alanine": "H₂N–CH(CH₃)–COOH", "asparticacid": "HOOC–CH₂–CH(NH₂)–COOH", "betaalanine": "H₂N–CH₂–CH₂–COOH", "serine": "H₂N–CH(CH₂OH)–COOH", "threonine": "H₂N–CH(CH(OH)CH₃)–COOH", "pan": "–[CH₂–CH(C≡N)]n–", "nbr": "–[CH₂–CH=CH–CH₂]n–[CH₂–CH(C≡N)]m–", "abs": "–[CH₂–CH(C≡N)]–[CH₂–CH=CH–CH₂]–[CH₂–CH(⬡)]–\\n（3種のモノマーの共重合）"});
 const R = (cat,inp,out,label) => ({cat,in:inp,out,label});
 const isPiercing = c => ["combustion","tnt","picricacid","nitroglycerin"].includes(c.id);
-const canBlock = (shield,a) => isPiercing(a) ? shield.rank>a.lv : shield.rank>=a.lv;
+const canBlock = (shield,a) => { const lv=a.effLv||a.lv; return isPiercing(a) ? shield.rank>lv+1 : shield.rank>=lv; };
 const A="ALIPHATIC", B="AROMATIC", C="POLYMER";
 const RECIPES = [
+  R("ALIPHATIC",["propene","ammonia","oxygen"],["acrylonitrile"],"プロペンのアンモ酸化（アクリロニトリル）"),
+  R("ALIPHATIC",["acetylene","hcn"],["acrylonitrile"],"アセチレンへのシアン化水素付加（アクリロニトリル）"),
+  R("ALIPHATIC",["formaldehyde","ammonia","hcn"],["glycine"],"ストレッカー合成（グリシン）"),
+  R("ALIPHATIC",["acetaldehyde","ammonia","hcn"],["alanine"],"ストレッカー合成（アラニン）"),
+  R("ALIPHATIC",["maleicanhydride","ammonia","water"],["asparticacid"],"マレイン酸へのアンモニア付加（アスパラギン酸）"),
+  R("ALIPHATIC",["acrylonitrile","ammonia","water"],["betaalanine"],"アクリロニトリルのアミノ化・加水分解（β-アラニン）"),
+  R("ALIPHATIC",["glycine","formaldehyde"],["serine"],"グリシンのヒドロキシメチル化（セリン）"),
+  R("ALIPHATIC",["glycine","acetaldehyde"],["threonine"],"グリシンのアルドール型付加（トレオニン）"),
+  R("POLYMER",["acrylonitrile","polymerization"],["pan"],"アクリロニトリルの付加重合（PAN）"),
+  R("POLYMER",["butadiene","acrylonitrile","polymerization"],["nbr"],"ブタジエンとアクリロニトリルの共重合（NBR）"),
+  R("POLYMER",["acrylonitrile","butadiene","styrene","polymerization"],["abs"],"ABS樹脂の共重合"),
+  R("ALIPHATIC",["methylacetate","naoh"],["methanol","aceticacid"],"酢酸メチルのけん化"),
+  R("ALIPHATIC",["ethylacetate","naoh"],["ethanol","aceticacid"],"酢酸エチルのけん化"),
+  R("ALIPHATIC",["methylformate","naoh"],["methanol","formicacid"],"ギ酸メチルのけん化"),
+  R("AROMATIC",["methylsalicylate","naoh"],["methanol","salicylicacid"],"サリチル酸メチルのけん化"),
+  R("AROMATIC",["acetylsalicylicacid","naoh"],["salicylicacid","aceticacid"],"アスピリンのけん化"),
+  R("AROMATIC",["acetaminophen","naoh"],["paminophenol","aceticacid"],"アセトアミノフェンの加水分解"),
+  R("ALIPHATIC",["aceticanhydride","water"],["aceticacid","aceticacid"],"無水酢酸の加水分解"),
+  R("AROMATIC",["phthalicanhydride","water"],["phthalicacid"],"無水フタル酸の加水分解"),
+  R("ALIPHATIC",["acetaldehyde","hydrogen"],["ethanol"],"アセトアルデヒドの還元"),
+  R("ALIPHATIC",["formaldehyde","hydrogen"],["methanol"],"ホルムアルデヒドの還元"),
+  R("ALIPHATIC",["cyclohexanone","hydrogen"],["cyclohexanol"],"シクロヘキサノンの水素付加"),
+  R("AROMATIC",["phenol","hydrogen"],["cyclohexanol"],"フェノールの水素付加"),
+  R("AROMATIC",["nitrobenzene","hydrogen"],["aniline"],"ニトロベンゼンの接触還元"),
+  R("AROMATIC",["pnitrophenol","hydrogen"],["paminophenol"],"p-ニトロフェノールの接触還元"),
+  R("ALIPHATIC",["adipicacid","ammonia","hydrogen"],["hmda"],"アジピン酸からジアミン合成（アンモニア・水素）"),
+  R("ALIPHATIC",["glycerol","hydrogen"],["ethyleneglycol"],"グリセリンの水素化分解"),
+  R("AROMATIC",["toluene","oxygen"],["benzaldehyde"],"トルエンの部分酸化"),
+  R("AROMATIC",["benzene","oxygen","heat"],["maleicanhydride"],"ベンゼンの接触酸化（無水マレイン酸）"),
+  R("AROMATIC",["pxylene","oxygen"],["terephthalicacid"],"p-キシレンの酸化（テレフタル酸）"),
+  R("AROMATIC",["naphthalene","kmno4"],["phthalicacid"],"ナフタレンのKMnO₄酸化"),
+  R("ALIPHATIC",["cyclohexanone","kmno4"],["adipicacid"],"シクロヘキサノンの酸化（アジピン酸）"),
+  R("ALIPHATIC",["ethylene","oxygen","water"],["acetaldehyde"],"エチレンの酸化（ヴァッカー法）"),
+  R("ALIPHATIC",["ethanol","sulfuric","heat"],["ethylene"],"エタノールの分子内脱水"),
+  R("ALIPHATIC",["ethane","heat"],["ethylene"],"エタンの熱分解"),
+  R("ALIPHATIC",["propane","heat"],["propene"],"プロパンの脱水素"),
+  R("ALIPHATIC",["methane","methane","heat"],["acetylene"],"メタンの高温分解（アセチレン）"),
+  R("AROMATIC",["acetylene","acetylene","acetylene","heat"],["benzene"],"アセチレンの三量化（ベンゼン）"),
+  R("AROMATIC",["cyclohexane","heat"],["benzene"],"シクロヘキサンの脱水素"),
+  R("ALIPHATIC",["butadiene","ethylene"],["cyclohexene"],"ディールス・アルダー反応"),
+  R("AROMATIC",["salicylicacid","heat"],["phenol"],"サリチル酸の脱炭酸"),
+  R("AROMATIC",["benzoicacid","naoh","heat"],["benzene"],"安息香酸の脱炭酸"),
+  R("ALIPHATIC",["aceticacid","naoh","heat"],["methane"],"酢酸ナトリウムの脱炭酸（メタン）"),
+  R("ALIPHATIC",["ethane","bromine"],["bromoethane"],"エタンの臭素置換"),
+  R("ALIPHATIC",["bromoethane","naoh"],["ethanol"],"ブロモエタンの加水分解"),
+  R("ALIPHATIC",["bromoethane","naoh","heat"],["ethylene"],"ブロモエタンの脱離"),
+  R("ALIPHATIC",["bromoethane","water"],["ethanol"],"ブロモエタンの加水分解（水）"),
+  R("ALIPHATIC",["bromocyclohexane","naoh"],["cyclohexanol"],"ブロモシクロヘキサンの加水分解"),
+  R("ALIPHATIC",["bromocyclohexane","naoh","heat"],["cyclohexene"],"ブロモシクロヘキサンの脱離"),
+  R("ALIPHATIC",["allylbromide","naoh"],["allylalcohol"],"臭化アリルの加水分解"),
+  R("AROMATIC",["benzenesulfonicacid","naoh"],["phenol"],"ベンゼンスルホン酸のアルカリ融解"),
+  {...R("ALIPHATIC",["methylformate","tollens"],["methanol"],"ギ酸メチルの銀鏡反応"),heal:"銀"},
+  R("POLYMER",["phenol","formaldehyde","naoh","polymerization"],["phenolresin"],"フェノール樹脂（レゾール）"),
+  R("AROMATIC",["aniline","methanol","sulfuric"],["dimethylaniline"],"アニリンのN-メチル化（簡略）"),
+  R("AROMATIC",["phthalicanhydride","ammonia","bromine","naoh"],["anthranilicacid"],"フタルイミド経由・ホフマン転位（アントラニル酸）"),
+  R("AROMATIC",["sulfanilicacid","dimethylaniline","nano2_naoh"],["methylorange"],"ジアゾ化・カップリング（メチルオレンジ）"),
+  R("AROMATIC",["anthranilicacid","dimethylaniline","nano2_naoh"],["methylred"],"ジアゾ化・カップリング（メチルレッド）"),
   R("POLYMER",["terephthalicacid","hmda","polymerization"],["aramid"],"テレフタル酸とヘキサメチレンジアミンの縮合重合（アラミド繊維）"),
   R("AROMATIC",["benzene","butadiene","heat"],["naphthalene"],"ベンゼンとブタジエンからナフタレン（簡略）"),
   R("AROMATIC",["naphthalene","oxygen","heat"],["phthalicanhydride"],"ナフタレンの接触酸化（無水フタル酸）"),
@@ -495,12 +570,15 @@ function weightedPick(list, weightMap){
   return list[list.length-1];
 }
 function createMainCard(o, synthesized=false){
-  return {uid:nextUid(),category:"main",id:o.id,name:o.name,formula:o.formula,kind:o.kind,lv:o.lv||null,rank:o.rank||null,counterDmg:o.counterDmg||0,emoji:o.emoji,synthesized,acted:false};
+  return {uid:nextUid(),category:"main",id:o.id,name:o.name,formula:o.formula,kind:o.kind,lv:o.lv||null,rank:o.rank||null,counterDmg:o.counterDmg||0,emoji:o.emoji,cls:o.cls||0,synthesized,acted:false};
 }
 function createSubCard(o){ return {uid:nextUid(),category:"sub",id:o.id,name:o.name,formula:o.formula,emoji:o.emoji}; }
-const isBaseDraw = c => c.kind==="molecule"&&c.lv===1;
-function drawOneMain(unlocked=[]){
-  const pool=COMPOUNDS.filter(c=>isBaseDraw(c)||unlocked.includes(c.id));
+const MAIN_POOL=["benzene","ethylene","propene","acetylene","methanol","methane","ethane","propane"];
+const isBaseDraw = c => MAIN_POOL.includes(c.id);
+function drawOneMain(unlocked=[],exclude=[]){
+  let pool=COMPOUNDS.filter(c=>isBaseDraw(c)||unlocked.includes(c.id));
+  const fresh=pool.filter(c=>!exclude.includes(c.id));
+  if(fresh.length) pool=fresh;
   const weights={...MAIN_WEIGHTS};
   pool.forEach(c=>{ if(!isBaseDraw(c)) weights[c.id]=UNLOCKED_WEIGHT; });
   return createMainCard(weightedPick(pool,weights),false);
@@ -515,7 +593,12 @@ function drawForHand(){
   if(game.unlocked.length&&!game.mainHand.some(c=>c.fromUnlocked)) return drawUnlockedMain();
   return drawOneMain(game.unlocked);
 }
-function drawOneSub(){ return createSubCard(weightedPick(REAGENTS.filter(r=>!game.myReagents.includes(r.id)),SUB_WEIGHTS)); }
+function drawOneSub(exclude=[]){
+  let pool=REAGENTS.filter(r=>!game.myReagents.includes(r.id));
+  const fresh=pool.filter(r=>!exclude.includes(r.id));
+  if(fresh.length) pool=fresh;
+  return createSubCard(weightedPick(pool,SUB_WEIGHTS));
+}
 const myReagents=[];
 function createFixedCard(id){ return {...createSubCard(REAGENTS.find(r=>r.id===id)),fixed:true}; }
 function refillSub(){
@@ -548,7 +631,10 @@ function initGame(){
   notifyAttack("",null);
   clearFx();
   $("statusBanner").classList.remove("shield-flash");
-  for(let i=0;i<DRAW_MAIN_TARGET;i++) game.mainHand.push(drawOneMain());
+  ["benzene","ethylene","propene","acetylene","methanol"].forEach(id=>game.mainHand.push(createMainCard(COMPOUNDS.find(c=>c.id===id))));
+  const alkanes=["methane","ethane","propane"];
+  const alkane=alkanes[Math.floor(Math.random()*alkanes.length)];
+  game.mainHand.push(createMainCard(COMPOUNDS.find(c=>c.id===alkane)));
   refillSub();
   for(let i=0;i<4;i++) game.cpuHand.push(drawOneMain());
   addLog(`ORGANIC LAB ver.5.1 開始（CPU：${CPU_LEVELS[difficulty].label}）！加熱(HEAT)や重合(POLYMERIZATION)を駆使し、反撃シールドを持つ高分子を展開しよう！`,"sys");
@@ -572,14 +658,31 @@ function getEntityDisplay(id){
   const c=NAOH_MODES.find(x=>x.id===id)||COMPOUNDS.find(x=>x.id===id)||REAGENTS.find(x=>x.id===id);
   return c?`${c.name}(${c.formula})`:id;
 }
+function recipeGroup(rec){
+  const outs=rec.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean);
+  if(!outs.length) return {key:"z",order:1e6,label:"生成物なし（HP回復のみ）"};
+  const mol=outs.filter(o=>o.kind!=="polymer");
+  if(mol.length){ const lv=Math.max(...mol.map(o=>o.lv)); return {key:"m"+lv,order:lv,label:`Lv.${lv}の化合物（${getDamageByLevel(lv)}ダメージ）`}; }
+  const rk=Math.max(...outs.map(o=>o.rank));
+  return {key:"p"+rk,order:1000+rk,label:`🛡️ 高分子 RANK ${rk}（反撃${(outs[0].counterDmg||0)}）`};
+}
 function renderRecipeTable(){
   const tbody=$("recipeTableBody");
   tbody.innerHTML="";
   const query=($("recipeSearchInput")?.value||"").trim().toLowerCase();
   const lvColors={1:"var(--lv1-color)",2:"var(--lv2-color)",3:"var(--lv3-color)",4:"var(--lv4-color)",5:"var(--lv5-color)",6:"#f0abfc",8:"#ffd166",9:"#ffd166",10:"#ffd166"};
   const catLabels={ALIPHATIC:"鎖式",AROMATIC:"芳香族",POLYMER:"🛡️高分子"};
+  const sel=$("recipeLevelFilter");
+  const groups=new Map();
+  RECIPES.forEach(r=>{ const g=recipeGroup(r); groups.set(g.key,g); });
+  const keep=sel.value||"ALL";
+  sel.innerHTML='<option value="ALL">すべてのレベル</option>'+[...groups.values()].sort((x,y)=>x.order-y.order).map(g=>`<option value="${g.key}">${g.label}</option>`).join("");
+  sel.value=groups.has(keep)?keep:"ALL";
+  const rows=[];
   RECIPES.forEach(rec=>{
     if(currentRecipeFilter!=="ALL"&&rec.cat!==currentRecipeFilter) return;
+    const g=recipeGroup(rec);
+    if(sel.value!=="ALL"&&g.key!==sel.value) return;
     const outObjs=rec.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean);
     const inStr=rec.in.map(getEntityDisplay).join(" ＋ ");
     if(query){
@@ -588,11 +691,22 @@ function renderRecipeTable(){
     }
     const outStr=outObjs.map(o=>o.kind==="polymer"
       ? `<span style="color:var(--poly-gold);font-weight:bold;">🛡️ ${o.name} [RANK ${o.rank} | ${getPolymerEffectText(o.rank,o.counterDmg)}]</span>`
-      : `<span style="color:${lvColors[o.lv]};font-weight:bold;">${o.name} [Lv.${o.lv} / ${getDamageByLevel(o.lv)}DMG]</span>`).concat(rec.heal?[`✨${rec.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
-    const tr=document.createElement("tr");
-    tr.innerHTML=`<td style="white-space:nowrap;color:#93c5fd;">${catLabels[rec.cat]||rec.cat}</td><td>${rec.label}</td><td style="color:#dbeafe;">${inStr}</td><td>${outStr}</td>`;
-    tbody.appendChild(tr);
+      : `<span style="color:${lvColors[o.lv]};font-weight:bold;">${o.name} [Lv.${o.lv} / ${getDamageByLevel(o.lv)}DMG${o.kind==="amino"?` / アミノ酸CLASS ${o.cls}`:""}]</span>`).concat(rec.heal?[`✨${rec.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
+    rows.push({g,html:`<td style="white-space:nowrap;color:#93c5fd;">${catLabels[rec.cat]||rec.cat}</td><td>${rec.label}</td><td style="color:#dbeafe;">${inStr}</td><td>${outStr}</td>`});
   });
+  rows.sort((x,y)=>x.g.order-y.g.order);
+  let last=null;
+  rows.forEach(r=>{
+    if(r.g.key!==last){
+      last=r.g.key;
+      const n=rows.filter(x=>x.g.key===last).length;
+      const h=document.createElement("tr"); h.className="lv-head";
+      h.innerHTML=`<td colspan="4">${r.g.label}　<small>${n}件</small></td>`;
+      tbody.appendChild(h);
+    }
+    const tr=document.createElement("tr"); tr.innerHTML=r.html; tbody.appendChild(tr);
+  });
+  if(!rows.length) tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:#647ba1">該当するレシピがありません</td></tr>';
 }
 function toggleRecipeModal(open){
   if(open) renderRecipeTable();
@@ -638,12 +752,12 @@ function showFx(type,text){ if(heavyAttack&&(type==="damage"||type==="counter"))
 function clearFx(){ clearTimeout(fxTimer); fxQueue=[]; playNextFx(); }
 function notifyAttack(who,a){
   const n=$("attackNotice");
-  n.textContent=a?`⚔️ [Turn ${game.turn}] ${who}の攻撃：${a.name} (${a.formula}) Lv.${a.lv}`:"";
+  n.textContent=a?`⚔️ [Turn ${game.turn}] ${who}の攻撃：${a.name} (${a.formula}) Lv.${a.lv}${a.supName?` ＋${a.supName}の支援（有効Lv.${a.effLv}）`:""}`:"";
   n.style.display=a?"block":"none";
   heavyAttack=!!a&&a.lv>=5;
   if(a) showFx(heavyAttack?"attack heavy":"attack",heavyAttack?`💥 ${who}の大技！ ${a.name}（Lv.${a.lv}）`:`⚔️ ${who}の攻撃！ ${a.name}`);
 }
-function resolveAttackWithPolymerDefense(attacker,defenderField,attackerOwner){
+function resolveAttackWithPolymerDefense(attacker,defenderField,attackerOwner,attackerField=[]){
   const blocking=defenderField.filter(c=>c.kind==="polymer"&&canBlock(c,attacker)).sort((a,b)=>a.rank-b.rank);
   if(blocking.length===0){
     if(isPiercing(attacker)&&defenderField.some(c=>c.kind==="polymer")) addLog(`🔥 ${attacker.name}は高分子の防御を貫通した！`,"dmg");
@@ -653,20 +767,34 @@ function resolveAttackWithPolymerDefense(attacker,defenderField,attackerOwner){
   const idx=defenderField.findIndex(c=>c.uid===shield.uid);
   if(idx!==-1) defenderField.splice(idx,1);
   const cDmg=shield.counterDmg||0;
-  if(cDmg>0){
+  const backers=cDmg>0?attackerField.filter(c=>c.kind==="polymer"&&c.rank>shield.rank).sort((a,b)=>a.rank-b.rank):[];
+  const cb=backers[0]||null;
+  let diff=0;
+  if(cb){
+    const k=attackerField.findIndex(c=>c.uid===cb.uid);
+    if(k!==-1) attackerField.splice(k,1);
+    diff=Math.max(0,(cb.counterDmg||0)-cDmg);
+    if(attackerOwner==="PLAYER") game.cpuHP=Math.max(0,game.cpuHP-diff);
+    else game.playerHP=Math.max(0,game.playerHP-diff);
+  } else if(cDmg>0){
     if(attackerOwner==="PLAYER") game.playerHP=Math.max(0,game.playerHP-cDmg);
     else game.cpuHP=Math.max(0,game.cpuHP-cDmg);
   }
-  const counterText=cDmg>0
+  const counterText=cb
+    ? `しかし ${cb.name} (RANK ${cb.rank}) がカウンター返し！ 反撃を打ち消し、差分 ${diff} ダメージを ${attackerOwner==="PLAYER"?"CPU":"あなた"} に与えた！`
+    : cDmg>0
     ? `さらにカウンター反撃で ${attackerOwner==="PLAYER"?"あなた":(net.active?"相手":"CPU")} に ${cDmg} ダメージ！`
     : "（カウンター反撃: 0 DMG）";
   const msg=`🛡️ ${shield.name} (RANK ${shield.rank}) が ${attacker.name} (Lv.${attacker.lv}) の攻撃を無効化して消費！ ${counterText}`;
   addLog(msg,"shield");
   showFx("counter",cDmg>0?`🛡️ カウンター！ ${shield.name}`:`🛡️ ブロック！ ${shield.name}`);
-  if(cDmg>0) showFx("damage",`${attackerOwner==="PLAYER"?"あなた":"CPU"}に -${cDmg}`);
+  if(cb){
+    showFx("counter",`↩️ カウンター返し！ ${cb.name}`);
+    if(diff>0) showFx("damage",`${attackerOwner==="PLAYER"?"CPU":"あなた"}に -${diff}`);
+  } else if(cDmg>0) showFx("damage",`${attackerOwner==="PLAYER"?"あなた":"CPU"}に -${cDmg}`);
   triggerShieldBannerFlash(msg);
   checkVictoryState();
-  return {blocked:true,shield};
+  return {blocked:true,shield,cb};
 }
 
 function removePolymers(field,owner){
@@ -729,17 +857,27 @@ function executeSynthesize(){
   }
   renderAll();
 }
+function getAttackPlan(sel){
+  if(game.over||game.mode!=="normal"||game.usedAttack) return null;
+  const ok=c=>c.category==="main"&&(c.kind==="molecule"||c.kind==="amino")&&!c.acted;
+  if(sel.length===1) return (ok(sel[0])&&sel[0].kind==="molecule")?{attacker:sel[0],support:null,bonus:0}:null;
+  if(sel.length===2&&sel.every(ok)){
+    const sup=sel.filter(c=>c.kind==="amino"), att=sel.filter(c=>c.kind==="molecule");
+    if(sup.length===1&&att.length===1) return {attacker:att[0],support:sup[0],bonus:sup[0].cls||0};
+  }
+  return null;
+}
 function executeAttack(){
-  if(game.over||game.mode!=="normal"||game.usedAttack) return;
-  const sel=getSelectedFieldCards();
-  if(sel.length!==1) return;
-  const a=sel[0];
-  if(a.category!=="main"||a.kind!=="molecule"||a.acted) return;
+  const plan=getAttackPlan(getSelectedFieldCards());
+  if(!plan) return;
+  const a=plan.attacker, sup=plan.support;
+  a.effLv=a.lv+plan.bonus;
+  if(sup) a.supName=sup.name;
   game.usedAttack=true;
   notifyAttack("あなた",a);
-  game.playerField=game.playerField.filter(c=>c.uid!==a.uid);
+  game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
   game.selectedFieldUids=[];
-  const blocked=resolveAttackWithPolymerDefense(a,game.cpuField,"PLAYER").blocked;
+  const blocked=resolveAttackWithPolymerDefense(a,game.cpuField,"PLAYER",game.playerField).blocked;
   game.cpuField=removePolymers(game.cpuField,"CPU");
   if(!blocked){
     const dmg=getDamageByLevel(a.lv);
@@ -794,8 +932,9 @@ function confirmExchange(){
   if(game.over||game.mode!=="exchange"||game.usedExchange) return;
   if(game.selectedExchangeUids.length===0) return;
   let m=0,s=0;
-  game.mainHand=game.mainHand.map(c=>{ if(game.selectedExchangeUids.includes(c.uid)){ m++; return c.fromUnlocked?drawUnlockedMain():drawOneMain(game.unlocked); } return c; });
-  game.subHand=game.subHand.map(c=>{ if(game.selectedExchangeUids.includes(c.uid)){ s++; return drawOneSub(); } return c; });
+  const heldMain=game.mainHand.map(c=>c.id), heldSub=game.subHand.map(c=>c.id);
+  game.mainHand=game.mainHand.map(c=>{ if(game.selectedExchangeUids.includes(c.uid)){ m++; const n=c.fromUnlocked?drawUnlockedMain():drawOneMain(game.unlocked,heldMain); heldMain.push(n.id); return n; } return c; });
+  game.subHand=game.subHand.map(c=>{ if(game.selectedExchangeUids.includes(c.uid)){ s++; const n=drawOneSub(heldSub); heldSub.push(n.id); return n; } return c; });
   game.usedExchange=true;
   game.selectedExchangeUids=[];
   game.mode="normal";
@@ -863,7 +1002,7 @@ function runCpuTurn(){
   if(attackers.length>0&&!game.over){
     const a=attackers[0];
     notifyAttack("CPU",a);
-    const blocked=resolveAttackWithPolymerDefense(a,game.playerField,"CPU").blocked;
+    const blocked=resolveAttackWithPolymerDefense(a,game.playerField,"CPU",game.cpuField).blocked;
     game.playerField=removePolymers(game.playerField,"プレイヤー");
     if(!blocked){
       const dmg=getDamageByLevel(a.lv);
@@ -910,6 +1049,7 @@ function showStructure(card){
   const base=(COMPOUNDS.find(c=>c.id===card.id)||REAGENTS.find(r=>r.id===card.id)||NAOH_MODES.find(r=>r.id===key)||{});
   const info=card.category==="main"
     ? (base.kind==="polymer"?`RANK ${base.rank} ／ 反撃 ${base.counterDmg}DMG（高分子）`
+      :base.kind==="amino"?`アミノ酸 Lv.${base.lv} ／ CLASS ${base.cls}（化合物と一緒に攻撃に出すと、ダメージはそのままで有効Lvが+${base.cls}。単独では攻撃不可）`
       :`Lv.${base.lv} ／ ${getDamageByLevel(base.lv)}DMG${isPiercing(base)?" ／ 防御貫通":""}`)
     : "試薬・サブカード";
   $("structTitle").textContent=`${card.emoji} ${card.name}`;
@@ -936,7 +1076,7 @@ function buildCardElement(card,options={}){
     return el;
   }
   let kindClass="sub-card";
-  if(card.category==="main") kindClass=card.kind==="polymer"?`polymer-card rank-${card.rank}`:`lv-${card.lv}`;
+  if(card.category==="main") kindClass=card.kind==="polymer"?`polymer-card rank-${card.rank}`:card.kind==="amino"?`amino-card lv-${card.lv}`:`lv-${card.lv}`;
   el.className=`card ${kindClass} ${card.acted?"acted":""} ${isSelected?selectionClass:""} ${isCpu?"cpu-card":""}`.trim();
   const mode=card.mode&&NAOH_MODES.find(m=>m.id===card.mode);
   if(mode) card={...card,name:mode.name,formula:mode.formula,emoji:mode.emoji};
@@ -944,6 +1084,8 @@ function buildCardElement(card,options={}){
   const body=`<div class="emoji">${card.emoji}</div><div class="name">${card.name}</div><div class="formula">${card.formula}</div>`;
   if(card.category==="main"&&card.kind==="polymer"){
     el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">RANK ${card.rank}</span><span class="poly-tag">POLYMER</span></div>${body}<div class="polymer-effect-text">${getPolymerEffectText(card.rank,card.counterDmg)}</div>`;
+  } else if(card.category==="main"&&card.kind==="amino"){
+    el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">Lv.${card.lv}</span><span class="amino-tag">AMINO</span></div>${body}<div class="polymer-effect-text amino-text">CLASS ${card.cls}：攻撃支援 有効Lv+${card.cls}</div>`;
   } else if(card.category==="main"){
     const tag=card.acted?`<div class="card-tag tag-acted">DONE</div>`:card.synthesized?`<div class="card-tag tag-synth">SYNTHESIZED</div>`:"";
     el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">Lv.${card.lv}</span><span class="dmg-badge">${getDamageByLevel(card.lv)} DMG</span></div>${body}${tag}`;
@@ -992,6 +1134,7 @@ function updateControlsUI(){
   $("btnConfirmRetreat").style.display=game.mode==="retreat"?"inline-flex":"none";
   $("btnConfirmExchange").style.display=game.mode==="exchange"?"inline-flex":"none";
   const sel=getSelectedFieldCards();
+  const plan=getAttackPlan(sel);
   const naoh=game.mode==="normal"&&sel.find(c=>c.id==="naoh");
   $("naohPicker").style.display=naoh?"flex":"none";
   if(naoh){
@@ -1013,16 +1156,19 @@ function updateControlsUI(){
     guide.textContent="【研究・退却モード】PLAYER FIELDから手札に戻したいカードを選択し「選択カードを手札に戻す（退却）」を押してください。";
     preview.textContent=sel.length>0?`退却選択中: ${sel.map(c=>c.name).join("・")} (${sel.length}枚)`:"選択中: 0枚";
   } else if(game.mode==="exchange"){
-    guide.textContent="【手札交換モード】引き直したいMAIN HANDまたはSUB HANDのカードを2枚まで選択し「選択した手札を交換確定」を押してください。";
+    guide.textContent="【手札交換モード】引き直したいMAIN HANDまたはSUB HANDのカードを2枚まで選択し「選択した手札を交換確定」を押してください（今の手札にない種類が出ます）。";
     preview.textContent=`交換選択中: ${game.selectedExchangeUids.length} / ${EXCHANGE_LIMIT}枚`;
   } else if(matched){
     const out=matched.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean).map(c=>c.kind==="polymer"
       ?`🛡️ ${c.name} [RANK ${c.rank} | ${getPolymerEffectText(c.rank,c.counterDmg)}]`
       :`${c.name} [Lv.${c.lv} / ${getDamageByLevel(c.lv)}DMG]`).concat(matched.heal?[`${matched.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
     preview.textContent=game.usedSynth?"このターンの合成は使用済みです":`✨ 反応成立：${matched.label} → ${out}`;
+  } else if(plan&&plan.support){
+    preview.textContent=`⚔️ 攻撃可能：${plan.attacker.name} (${getDamageByLevel(plan.attacker.lv)} DMG) ＋ ${plan.support.name} の支援 → 有効Lv.${plan.attacker.lv+plan.bonus}`;
   } else if(sel.length===1&&sel[0].category==="main"){
     const c=sel[0];
-    if(c.kind==="polymer") preview.textContent=`🛡️ 防御シールド待機中：${c.name} (${getPolymerEffectText(c.rank,c.counterDmg)})`;
+    if(c.kind==="amino") preview.textContent=`🧬 アミノ酸 CLASS ${c.cls}：攻撃する化合物と一緒に選ぶと有効Lv+${c.cls}（単独では攻撃できません）`;
+    else if(c.kind==="polymer") preview.textContent=`🛡️ 防御シールド待機中：${c.name} (${getPolymerEffectText(c.rank,c.counterDmg)})`;
     else if(!c.acted&&!game.usedAttack) preview.textContent=`⚔️ 攻撃可能：${c.name} (${getDamageByLevel(c.lv)} DMG)`;
     else preview.textContent="このターンの攻撃は使用済みです";
   } else {
@@ -1031,7 +1177,7 @@ function updateControlsUI(){
   $("btnSynthesize").textContent=game.usedSynth?"⚗️ 合成済み":"⚗️ 反応実行 (残り1回)";
   $("btnAttack").textContent=game.usedAttack?"⚔️ 攻撃済み":"⚔️ 攻撃 (残り1回)";
   $("btnSynthesize").disabled=game.over||game.mode!=="normal"||!matched||game.usedSynth;
-  const canAttack=game.mode==="normal"&&sel.length===1&&sel[0].category==="main"&&sel[0].kind==="molecule"&&!sel[0].acted&&!game.usedAttack;
+  const canAttack=!!plan;
   $("btnAttack").disabled=game.over||!canAttack;
   $("btnRetreatMode").disabled=game.over||(game.playerField.length===0&&game.mode!=="retreat");
   $("btnConfirmRetreat").disabled=game.over||sel.length===0;
@@ -1061,6 +1207,7 @@ function loadPeerLib(){
 function leaveRoom(){
   net.session++;
   if(net.peer) net.peer.destroy();
+  clockStop();
   Object.assign(net,{active:false,peer:null,conn:null,myTurn:false,pending:false,sentCount:-1});
   setLabels(false);
 }
@@ -1101,7 +1248,7 @@ function bind(conn,session){
   });
 }
 function startOnline(){
-  net.active=true; net.myTurn=net.isHost; net.pending=false; net.sentCount=-1; net.sentHP=null;
+  net.active=true; clockReset(); net.myTurn=net.isHost; net.pending=false; net.sentCount=-1; net.sentHP=null;
   initGame();
   game.cpuHand=[];
   $("logBox").innerHTML="";
@@ -1110,8 +1257,33 @@ function startOnline(){
   $("home").style.display="none";
   renderAll();
 }
+/* ===== 持ち時間（4分 → 1手10秒の秒読み） ===== */
+const CLOCK={main:240,byo:10};
+const clk={you:{bank:240,byo:10},opp:{bank:240,byo:10},last:0,timer:null};
+const fmt=t=>{ t=Math.max(0,Math.ceil(t)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); };
+function clockText(c){ return c.bank>0 ? fmt(c.bank) : "秒読み "+Math.max(0,Math.ceil(c.byo))+"秒"; }
+function clockReset(){
+  clk.you.bank=clk.opp.bank=CLOCK.main; clk.you.byo=clk.opp.byo=CLOCK.byo; clk.last=Date.now();
+  if(!$("clockBar")) document.querySelector(".turn-badge").insertAdjacentHTML("afterend",'<div id="clockBar" role="timer" aria-label="持ち時間" style="display:flex;gap:10px;font-size:13px;font-weight:bold;align-items:center"><span id="clockYou"></span><span id="clockOpp"></span></div>');
+  clockStop(); clk.timer=setInterval(clockTick,200); clockTick();
+}
+function clockStop(){ if(clk.timer){ clearInterval(clk.timer); clk.timer=null; } }
+function clockTick(){
+  const now=Date.now(), dt=Math.max(0,(now-clk.last)/1000); clk.last=now;
+  if(!net.active||game.over){ clockDraw(); return; }
+  const c=net.myTurn?clk.you:clk.opp;
+  if(c.bank>0){ c.bank-=dt; if(c.bank<=0){ c.bank=0; } }
+  else c.byo-=dt;
+  clockDraw();
+  if(net.myTurn&&c.bank<=0&&c.byo<=0&&!net.pending){ addLog("⏰ 時間切れ：ターンを自動終了しました。","sys"); endTurn(); }
+}
+function clockDraw(){
+  const y=$("clockYou"), o=$("clockOpp"); if(!y) return;
+  y.textContent="あなた "+clockText(clk.you); o.textContent="相手 "+clockText(clk.opp);
+  [[y,clk.you],[o,clk.opp]].forEach(([e,c])=>{ e.style.color=(c.bank<=0&&c.byo<=3)?"#ff6b6b":(c.bank<=0?"#ffd166":"#dbeafe"); });
+}
 function finishOnline(title,msg){
-  game.over=true;
+  game.over=true; clockStop();
   $("gameOverTitle").textContent=title; $("gameOverMsg").textContent=msg;
   $("gameOverBox").style.display="block";
   renderAll();
@@ -1129,8 +1301,11 @@ function onMessage(m){
     const o=COMPOUNDS.find(c=>c.id===m.id&&c.kind==="molecule");
     if(!o) return;
     const a=createMainCard(o);
+    const bonus=Math.max(0,Math.min(5,m.bonus|0));
+    a.effLv=a.lv+bonus; if(bonus) a.supName=String(m.sup||"アミノ酸").slice(0,20);
     notifyAttack("相手",a);
-    const blocked=resolveAttackWithPolymerDefense(a,game.playerField,"CPU").blocked;
+    const theirPolys=(Array.isArray(m.polys)?m.polys:[]).slice(0,MAX_FIELD).map(id=>COMPOUNDS.find(c=>c.id===id&&c.kind==="polymer")).filter(Boolean).map(o=>createMainCard(o));
+    const res=resolveAttackWithPolymerDefense(a,game.playerField,"CPU",theirPolys), blocked=res.blocked;
     game.playerField=removePolymers(game.playerField,"あなた");
     game.selectedFieldUids=game.selectedFieldUids.filter(u=>game.playerField.some(c=>c.uid===u));
     if(!blocked){
@@ -1140,13 +1315,19 @@ function onMessage(m){
       addLog(`相手の ${a.name} (Lv.${a.lv}) が攻撃！ ${dmg} ダメージ！`,"dmg");
       checkVictoryState();
     }
-    send({t:"result",defenderHP:game.playerHP,attackerHP:game.cpuHP,blocked});
+    send({t:"result",defenderHP:game.playerHP,attackerHP:game.cpuHP,blocked,cbId:res.cb?res.cb.id:null});
     renderAll();
   } else if(m.t==="result"&&net.pending){
     net.pending=false;
     const before=game.playerHP;
     game.cpuHP=hpValue(m.defenderHP); game.playerHP=hpValue(m.attackerHP);
-    if(m.blocked){
+    const cbCard=m.cbId?COMPOUNDS.find(c=>c.id===m.cbId&&c.kind==="polymer"):null;
+    if(cbCard){
+      const k=game.playerField.findIndex(c=>c.id===cbCard.id);
+      if(k!==-1) game.playerField.splice(k,1);
+      showFx("counter",`↩️ カウンター返し！ ${cbCard.name}`);
+      addLog(`相手のシールドに防がれたが、${cbCard.name} (RANK ${cbCard.rank}) のカウンター返しで反撃を打ち消した！`,"shield");
+    } else if(m.blocked){
       showFx("counter","🛡️ 相手のシールドに防がれた！");
       addLog("攻撃は相手の高分子シールドに防がれた。","shield");
       if(before>game.playerHP) showFx("damage",`あなたに -${before-game.playerHP}`);
@@ -1155,6 +1336,8 @@ function onMessage(m){
     renderAll();
   } else if(m.t==="end"&&!net.myTurn&&!game.over){
     net.myTurn=true;
+    if(typeof m.bank==="number") clk.opp.bank=Math.max(0,Math.min(CLOCK.main,m.bank));
+    clk.opp.byo=CLOCK.byo; clk.last=Date.now();
     game.turn=Math.max(1,m.turn|0)+(net.isHost?1:0);
     addLog("あなたのターンです。","sys");
     showFx("attack","あなたのターン！");
@@ -1166,14 +1349,16 @@ function onMessage(m){
 const solo={executeAttack,endTurn,renderAll,showHome,checkVictoryState};
 executeAttack=function(){
   if(!net.active) return solo.executeAttack();
-  const sel=getSelectedFieldCards(), a=sel[0];
-  if(game.over||game.mode!=="normal"||game.usedAttack||sel.length!==1||a.category!=="main"||a.kind!=="molecule") return;
+  const plan=getAttackPlan(getSelectedFieldCards());
+  if(!plan) return;
+  const a=plan.attacker, sup=plan.support;
+  a.effLv=a.lv+plan.bonus; if(sup) a.supName=sup.name;
   game.usedAttack=true; net.pending=true;
-  game.playerField=game.playerField.filter(c=>c.uid!==a.uid);
+  game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
   game.selectedFieldUids=[];
   notifyAttack("あなた",a);
   renderAll();
-  send({t:"attack",id:a.id});
+  send({t:"attack",id:a.id,bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id)});
 };
 endTurn=function(){
   if(!net.active) return solo.endTurn();
@@ -1182,9 +1367,10 @@ endTurn=function(){
   while(game.mainHand.length<DRAW_MAIN_TARGET) game.mainHand.push(drawForHand());
   refillSub();
   net.myTurn=false;
+  clk.you.byo=CLOCK.byo; clk.last=Date.now();
   addLog("ターン終了。相手の操作を待っています。","sys");
   renderAll();
-  send({t:"end",turn:game.turn});
+  send({t:"end",turn:game.turn,bank:Math.round(clk.you.bank)});
 };
 ["onDeployFromHand","onClickPlayerFieldCard","executeSynthesize","executeAttack","confirmRetreat","confirmExchange","toggleRetreatMode","toggleExchangeMode","endTurn"].forEach(name=>{
   const fn=window[name];
