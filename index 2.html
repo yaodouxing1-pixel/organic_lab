@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORGANIC LAB ver.5.1</title>
+<style>
+:root{--bg-dark:#090d16;--panel-bg:#101726;--panel-border:#1e2e4d;--text-main:#e6f1ff;--text-muted:#8aa2c8;--lv1-color:#00f0ff;--lv2-color:#10e87a;--lv3-color:#ffbe0b;--lv4-color:#fb7185;--lv5-color:#d946ef;--poly-gold:#ffd166;--poly-emerald:#34d399;--poly-bg:linear-gradient(155deg,#241d14 0%,#121826 100%);--sub-color:#7dd3fc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at top,#131f38 0%,var(--bg-dark) 68%);color:var(--text-main);font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5;min-height:100vh}
+header{background:rgba(9,13,22,.94);backdrop-filter:blur(10px);border-bottom:1px solid #24395e;padding:12px 16px;position:sticky;top:0;z-index:60;box-shadow:0 4px 25px rgba(0,0,0,.65)}
+.header-inner{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.title-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;letter-spacing:3px;color:#00f0ff;text-shadow:0 0 14px rgba(0,240,255,.55)}
+.brand .ver{font-size:11px;color:#ffd166;letter-spacing:1.5px;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.08);padding:2px 8px;border-radius:999px;font-weight:bold}
+.status-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:center}
+.hp-card{background:#0b111e;border:1px solid #1e3152;border-radius:10px;padding:8px 12px}
+.hp-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:5px}
+.hp-top strong.you{color:#00f0ff}.hp-top strong.cpu{color:#fb7185}
+.hp-track{height:9px;background:#172338;border-radius:999px;overflow:hidden}
+.hp-fill{height:100%;background:linear-gradient(90deg,#0284c7,#00f0ff);transition:width .35s ease;box-shadow:0 0 10px rgba(0,240,255,.5)}
+.hp-fill.cpu{background:linear-gradient(90deg,#e11d48,#fb7185);box-shadow:0 0 10px rgba(251,113,133,.5)}
+.turn-badge{background:#0b111e;border:1px solid #2b4775;border-radius:10px;padding:6px 14px;text-align:center;min-width:86px}
+.turn-badge span{display:block;font-size:10px;color:var(--text-muted);letter-spacing:1.5px}
+.turn-badge strong{font-size:20px;color:#ffd166}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(4,7,14,.86);backdrop-filter:blur(6px);z-index:100;padding:16px;overflow-y:auto;align-items:flex-start;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal-box{background:#0d1422;border:1.5px solid #2e4d80;border-radius:16px;max-width:980px;width:100%;margin:20px auto;padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.85)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f3357;padding-bottom:10px;margin-bottom:12px}
+.modal-header h2{margin:0;font-size:18px;color:#00f0ff;letter-spacing:1px}
+.recipe-controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.recipe-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.recipe-search{background:#080d17;border:1px solid #2e5082;color:#e6f1ff;border-radius:8px;padding:6px 10px;font-size:12.5px;min-width:210px}
+.recipe-search:focus{outline:none;border-color:#00f0ff}
+.recipe-table-wrap{max-height:60vh;overflow:auto;border:1px solid #1b2d4d;border-radius:10px}
+.recipe-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.recipe-table th,.recipe-table td{padding:8px 10px;text-align:left;border-bottom:1px solid #16243d}
+.recipe-table th{color:#00f0ff;background:#111b2e;position:sticky;top:0;z-index:2}
+main{max-width:1180px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.panel-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.panel-title{font-size:14px;font-weight:bold;letter-spacing:1px;color:#93c5fd;display:flex;align-items:center;gap:8px}
+.count-pill{font-size:11px;background:#15243d;border:1px solid #2b4775;color:#cbd5e1;padding:2px 8px;border-radius:999px}
+.hint-text{font-size:11.5px;color:var(--text-muted)}
+button{background:#152642;color:#e6f1ff;border:1px solid #2e5082;border-radius:9px;padding:9px 13px;font-size:12.5px;font-weight:bold;cursor:pointer;transition:all .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+button:hover:not(:disabled){background:#1d365c;border-color:#60a5fa;transform:translateY(-1px)}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+button.btn-cyan.active,button.btn-cyan.primary{background:#084c61;border-color:#00f0ff;color:#e0faff;box-shadow:0 0 12px rgba(0,240,255,.35)}
+button.btn-green{background:#0d4732;border-color:#10e87a;color:#dcfce7}
+button.btn-green:hover:not(:disabled){background:#136346;box-shadow:0 0 12px rgba(16,232,122,.35)}
+button.btn-amber{background:#4d3808;border-color:#ffbe0b;color:#fef3c7}
+button.btn-amber.active{background:#6e500a;box-shadow:0 0 12px rgba(255,190,11,.4)}
+button.btn-purple{background:#3d1652;border-color:#d946ef;color:#fae8ff}
+button.btn-purple.active{background:#581c78;box-shadow:0 0 12px rgba(217,70,239,.45)}
+button.btn-red{background:#4f1422;border-color:#fb7185;color:#ffe4e6}
+button.btn-red:hover:not(:disabled){background:#6e1b2f;box-shadow:0 0 12px rgba(251,113,133,.4)}
+button.btn-sm{padding:5px 10px;font-size:11.5px}
+.action-bar{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.status-banner{margin-top:10px;padding:9px 12px;background:#080d17;border-left:3px solid #00f0ff;border-radius:6px;font-size:12.5px;color:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.shield-flash{border-left-color:#ffd166!important;background:rgba(255,209,102,.14)!important;animation:shieldPulse .75s ease}
+@keyframes shieldPulse{0%{box-shadow:0 0 0 rgba(255,209,102,0)}40%{box-shadow:0 0 24px rgba(255,209,102,.7)}100%{box-shadow:0 0 0 rgba(255,209,102,0)}}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:9px}
+.card-grid.sub-grid{grid-template-columns:repeat(auto-fill,minmax(114px,1fr));gap:7px}
+.empty-slot{grid-column:1/-1;text-align:center;padding:18px;border:1px dashed #253b61;border-radius:10px;color:#647ba1;font-size:12px}
+.card{background:linear-gradient(155deg,#131f36 0%,#0b1221 100%);border:1.5px solid #2b4570;border-radius:11px;padding:9px 7px;text-align:center;cursor:pointer;position:relative;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;user-select:none;display:flex;flex-direction:column;justify-content:space-between;min-height:132px}
+.card-grid.sub-grid .card{min-height:104px;padding:7px 5px}
+.card:hover{transform:translateY(-2px)}
+.card{-webkit-touch-callout:none;touch-action:manipulation}
+.card.lv-1{border-color:rgba(0,240,255,.55)}.card.lv-1:hover{border-color:var(--lv1-color);box-shadow:0 0 12px rgba(0,240,255,.28)}
+.card.lv-2{border-color:rgba(16,232,122,.6)}.card.lv-2:hover{border-color:var(--lv2-color);box-shadow:0 0 12px rgba(16,232,122,.3)}
+.card.lv-3{border-color:rgba(255,190,11,.65)}.card.lv-3:hover{border-color:var(--lv3-color);box-shadow:0 0 14px rgba(255,190,11,.32)}
+.card.lv-4{border-color:rgba(251,113,133,.78);background:linear-gradient(155deg,#261420 0%,#100c18 100%)}.card.lv-4:hover{border-color:var(--lv4-color);box-shadow:0 0 16px rgba(251,113,133,.4)}
+.card.lv-5{border:1.5px solid var(--lv5-color);background:linear-gradient(155deg,#271136 0%,#110a1c 100%);box-shadow:0 0 12px rgba(217,70,239,.3)}.card.lv-5:hover{border-color:#f0abfc;box-shadow:0 0 18px rgba(217,70,239,.55)}
+.card.polymer-card{background:var(--poly-bg);border:2px solid var(--poly-gold);border-radius:14px;clip-path:polygon(7% 0%,93% 0%,100% 9%,100% 91%,93% 100%,7% 100%,0% 91%,0% 9%);box-shadow:inset 0 0 14px rgba(255,209,102,.16),0 0 12px rgba(255,209,102,.25)}
+.card.polymer-card.rank-5{background:linear-gradient(155deg,#2d153b 0%,#171224 100%);border-color:#f0abfc;box-shadow:inset 0 0 16px rgba(217,70,239,.25),0 0 16px rgba(255,209,102,.45)}
+.card.polymer-card:hover{border-color:#fff;box-shadow:inset 0 0 18px rgba(255,209,102,.28),0 0 18px rgba(255,209,102,.55)}
+.card.sub-card{border-color:rgba(125,211,252,.38)}.card.sub-card:hover{border-color:var(--sub-color);box-shadow:0 0 10px rgba(125,211,252,.24)}
+.card.selected{border:2px solid #fff!important;box-shadow:0 0 16px rgba(0,240,255,.8)!important;background:#153452!important;transform:translateY(-3px)}
+.card.retreat-selected{border:2px solid #ffbe0b!important;box-shadow:0 0 16px rgba(255,190,11,.75)!important;background:#30250a!important;transform:translateY(-3px)}
+.card.exchange-selected{border:2px solid #d946ef!important;box-shadow:0 0 16px rgba(217,70,239,.8)!important;background:#2e1340!important;transform:translateY(-3px)}
+.card.acted{opacity:.55}
+.card-top-meta{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:bold;margin-bottom:3px}
+.lv-badge{padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.08)}
+.lv-1 .lv-badge{color:var(--lv1-color)}.lv-2 .lv-badge{color:var(--lv2-color)}.lv-3 .lv-badge{color:var(--lv3-color)}.lv-4 .lv-badge{color:var(--lv4-color)}
+.lv-5 .lv-badge{color:#f0abfc;background:rgba(217,70,239,.25)}
+.polymer-card .lv-badge{color:#090d16;background:linear-gradient(90deg,#ffd166,#f8fafc);font-weight:900}
+.sub-card .lv-badge{color:var(--sub-color)}
+.dmg-badge{color:#fca5a5;font-family:"Courier New",monospace}
+.poly-tag{color:var(--poly-gold);font-size:9px;letter-spacing:.8px}
+.card .emoji{font-size:22px;line-height:1.1;margin:2px 0}
+.card-grid.sub-grid .card .emoji{font-size:19px}
+.card .name{font-size:12px;font-weight:bold;color:#f8fafc;line-height:1.25}
+.card-grid.sub-grid .card .name{font-size:11px}
+.card .formula{font-size:10px;color:#93c5fd;font-family:"Courier New",monospace;margin-top:2px;word-break:break-all}
+.polymer-effect-text{font-size:9px;color:#fde68a;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.35);border-radius:4px;padding:2px 3px;margin-top:4px;font-weight:bold;line-height:1.3}
+.card-tag{font-size:9px;margin-top:4px;padding:1px 4px;border-radius:4px;letter-spacing:.5px;font-weight:bold}
+.tag-synth{background:rgba(16,232,122,.18);color:#6ee7b7}
+.tag-acted{background:rgba(148,163,184,.2);color:#cbd5e1}
+.cpu-card{cursor:default;min-height:110px}.cpu-card:hover{transform:none}
+.log-box{height:155px;overflow-y:auto;background:#070b14;border:1px solid #192947;border-radius:9px;padding:9px 12px;font-size:12px;line-height:1.65}
+.log-entry{border-bottom:1px solid #101c33;padding:2px 0;color:#b6c8e4}
+.log-entry.synth{color:#6ee7b7;font-weight:bold}.log-entry.dmg{color:#fda4af}.log-entry.shield{color:#ffd166;font-weight:bold}.log-entry.sys{color:#7dd3fc}.log-entry.win{color:#ffd166;font-weight:bold;font-size:13px}
+#gameOverBox{display:none;background:linear-gradient(135deg,#15294a,#0b1324);border:2px solid #00f0ff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 0 30px rgba(0,240,255,.35)}
+#gameOverBox h2{margin:0 0 6px;color:#ffd166;font-size:22px}
+@media (max-width:640px){.status-grid{grid-template-columns:1fr 1fr}.turn-badge{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card-grid.sub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card.lv-6,.card.lv-8,.card.lv-9,.card.lv-10{border-color:#ffd166;background:linear-gradient(155deg,#33240f,#150f1c)}
+/* compact layout */
+header{padding:6px 12px}.header-inner{gap:5px}.brand h1{font-size:17px}.brand .ver,.hint-text{display:none}
+.hp-card{padding:3px 10px}.hp-top{margin-bottom:2px}.turn-badge{padding:0 12px;display:flex;gap:8px;align-items:center;justify-content:center}
+#attackNotice{padding:3px 10px!important}
+main{max-width:1400px;padding:8px;gap:8px}.board,.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.panel{padding:8px;border-radius:10px}.panel-header{margin-bottom:5px}
+.card-grid,.card-grid.sub-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}
+.card,.card-grid.sub-grid .card{min-height:0;padding:4px;border-radius:8px}.card.polymer-card{clip-path:none}
+.card .emoji,.card-grid.sub-grid .card .emoji{font-size:15px;margin:0}
+.card .name,.card-grid.sub-grid .card .name{font-size:11px;line-height:1.2}
+.card .formula{font-size:9px;margin:0}.card-tag{display:none}.polymer-effect-text{margin-top:2px;font-size:8.5px}
+.empty-slot{padding:10px}.log-box{height:80px}
+.action-bar{margin-top:6px;gap:5px}.action-bar button{padding:7px 9px}.status-banner{margin-top:6px;padding:5px 8px}
+@media (min-width:900px){.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+@media (max-width:899px){
+.title-row .brand{display:none}
+.card-grid,.card-grid.sub-grid{display:flex;overflow-x:auto;padding:3px 1px}
+.card-grid .card{flex:0 0 86px}.empty-slot{flex:1}
+.card-grid.sub-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+.action-bar{position:sticky;bottom:0;z-index:50;background:var(--panel-bg);padding:4px 0}
+.board,.col{display:contents}
+main{display:flex}.panel{order:3}#cpuPanel{order:1}#fieldPanel{order:2;overflow:visible}#logPanel{order:4}
+.action-bar button{flex:1 1 30%;font-size:11px;padding:6px 4px}
+#statusGuide{display:none}
+.status-grid{grid-template-columns:1fr 1fr auto;gap:5px}.turn-badge{grid-column:auto;min-width:0;flex-direction:column;gap:0;padding:0 8px}.hp-top{font-size:10px}header .btn-sm{padding:2px 8px}.panel-title{font-size:12px}
+}
+#fx{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:900;padding:16px;text-shadow:0 2px 8px #000}
+#fx span{animation:fxPop .6s ease both}
+#fx.attack{color:#fff;background:radial-gradient(circle,rgba(251,113,133,.45),transparent 65%)}
+#fx.counter{color:#ffd166;background:radial-gradient(circle,rgba(255,209,102,.5),transparent 65%)}
+#fx.damage{color:#fda4af;font-size:44px;box-shadow:inset 0 0 90px 25px rgba(225,29,72,.75)}
+#fx.damage span{animation:fxShake .6s ease both}
+#fx.heavy{font-size:clamp(34px,9vw,64px);letter-spacing:2px}
+#fx.heavy span{animation:fxHeavy 1.1s cubic-bezier(.2,1.4,.4,1) both}
+#fx.attack.heavy{color:#fff;background:radial-gradient(circle,rgba(255,255,255,.9) 0,rgba(255,190,11,.65) 18%,rgba(217,70,239,.5) 45%,transparent 75%);animation:fxFlash 1.1s ease both}
+#fx.counter.heavy{background:radial-gradient(circle,rgba(255,255,255,.8),rgba(255,209,102,.6) 35%,transparent 70%)}
+#fx.damage.heavy{font-size:clamp(46px,13vw,90px);box-shadow:inset 0 0 160px 50px rgba(225,29,72,.9);animation:fxFlash 1.1s ease both}
+.quake{animation:quake .7s linear}
+@keyframes quake{0%,100%{transform:none}10%{transform:translate(-9px,5px)}20%{transform:translate(8px,-6px)}30%{transform:translate(-7px,-4px)}40%{transform:translate(6px,6px)}50%{transform:translate(-5px,3px)}60%{transform:translate(4px,-3px)}80%{transform:translate(-2px,1px)}}
+@keyframes fxHeavy{0%{transform:scale(.2) rotate(-12deg);opacity:0}25%{transform:scale(1.5) rotate(3deg);opacity:1}45%{transform:scale(1) rotate(0)}85%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes fxFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.quake{animation:none}}
+@keyframes fxPop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.15);opacity:1}80%{transform:scale(1);opacity:1}100%{opacity:0}}
+@keyframes fxShake{0%,100%{transform:translateX(0);opacity:0}15%{transform:translateX(-14px);opacity:1}30%{transform:translateX(12px)}45%{transform:translateX(-8px)}60%{transform:translateX(5px)}80%{opacity:1}}
+#home{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow-y:auto;background:radial-gradient(circle at top,#17294a,#090d16 70%)}
+#home h1{margin:0;font-size:34px;letter-spacing:4px;color:#00f0ff;text-shadow:0 0 14px rgba(0,240,255,.55)}
+#home button{width:min(260px,100%);padding:14px;font-size:17px}
+#myBox{width:min(520px,100%);border:1px solid #2e5082;border-radius:10px;padding:8px}#myBox summary{cursor:pointer;font-weight:bold}
+#myList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}#home #myList button{width:auto;padding:6px 9px;font-size:12px}#home #myList button.on{background:#084c61;border-color:#00f0ff;box-shadow:0 0 10px rgba(0,240,255,.5)}
+.card.amino-card{border:2px solid #34d399;box-shadow:inset 0 0 12px rgba(52,211,153,.18),0 0 10px rgba(52,211,153,.3)}
+.amino-tag{font-size:9px;font-weight:900;color:#052e1f;background:#6ee7b7;border-radius:6px;padding:1px 5px}
+.amino-text{color:#a7f3d0;border-color:rgba(167,243,208,.4);background:rgba(16,185,129,.15)}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:8px}.pick-btn{text-align:left;white-space:normal}
+.prof-sec{margin:12px 0;padding:10px;border:1px solid #1f3357;border-radius:10px;background:#0a1120}
+.prof-sec h3{margin:0 0 8px;font-size:14px;color:#ffd166}
+.prof-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.prof-row input,.prof-row textarea{background:#080d17;border:1px solid #2e5082;color:#e6f1ff;border-radius:8px;padding:6px 10px;font-size:13px;min-width:0}
+.prof-row textarea{width:100%;height:64px;font-size:11px;word-break:break-all}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.stat-grid div{background:#101a2e;border-radius:8px;padding:6px 8px;font-size:12px;color:#93a9cc}.stat-grid b{display:block;font-size:17px;color:#e6f1ff}
+.ach{display:flex;flex-wrap:wrap;gap:6px}.ach span{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid #2e4d80;color:#64789c}.ach span.on{color:#052e1f;background:#ffd166;border-color:#ffd166;font-weight:bold}
+.codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.cx{background:#101a2e;border:1px solid #223a63;border-radius:8px;padding:6px;font-size:12px}.cx.no{opacity:.45}.cx small{display:block;color:#93a9cc}
+.cx-head{grid-column:1/-1;color:#ffd166;font-weight:bold;font-size:12px;margin-top:6px}
+#profMsg{min-height:18px;color:#ffd166;font-size:12px}
+button.btn-drk{background:#1a0509;border:2px solid #ff1744;color:#ffd6dc;font-weight:bold;box-shadow:0 0 14px rgba(255,23,68,.45)}
+.lv-head td{background:#1a2744;color:#ffd166;font-weight:bold;position:sticky;top:34px;z-index:1;border-top:2px solid #2e5082}
+.online{display:flex;flex-direction:column;gap:8px;width:min(260px,100%)}.online button{width:100%!important}#roomInput{text-align:center;font-size:17px;min-width:0;text-transform:uppercase}#roomStatus{max-width:340px;color:#ffd166;font-weight:bold;user-select:text}
+#home{justify-content:safe center}
+</style>
+</head>
+<body>
+<div id="home">
+  <h1>ORGANIC LAB</h1>
+  <p>有機化合物を合成して戦うカードバトル<br><small>カードを長押しすると構造式が見られます</small></p>
+  <details id="myBox"><summary>🧪 マイ試薬を選ぶ（<span id="myCount">0 / 2</span>）</summary><div id="myList"></div></details>
+  <p style="margin:0">CPUの強さを選んでください</p>
+  <button class="btn-green" onclick="startGame('weak')">弱い</button>
+  <button class="btn-cyan primary" onclick="startGame('normal')">普通</button>
+  <button class="btn-red" onclick="startGame('strong')">強い</button>
+  <button class="btn-drk" onclick="startGame('drk')">💀 Dr.K（最強）</button>
+  <p style="margin:8px 0 0">🔬 HPなし・与ダメージ累計を競う</p>
+  <button class="btn-purple" onclick="startGame('normal',true)">とことん研究モード</button>
+  <p style="margin:8px 0 0">🌐 オンライン対戦</p>
+  <div class="online"><button class="btn-purple" onclick="openRoom(true)">ルームを作成</button>
+  <input id="roomInput" class="recipe-search" maxlength="6" placeholder="ルームコード" aria-label="ルームコード" autocomplete="off">
+  <button class="btn-amber" onclick="openRoom(false)">コードで参加</button></div>
+  <div id="roomStatus" role="status"></div>
+  <button class="btn-amber" onclick="openProfile()">👤 <span id="homeProf">ゲスト</span>（プロフィール・図鑑）</button>
+</div>
+<header>
+<div class="header-inner">
+  <div class="title-row">
+    <div class="brand"><h1>ORGANIC LAB</h1><span class="ver">VER.5.1 // POLYMER COUNTER-SHIELD & HEAT SYNTHESIS</span></div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-cyan btn-sm" onclick="toggleRecipeModal(true)">📖 反応レシピ一覧 (RECIPE BOOK)</button>
+      <button class="btn-sm" onclick="showHome()">🏠 ホーム</button>
+      <button class="btn-red btn-sm" onclick="initGame()">🔄 リセット</button>
+      <button class="btn-amber btn-sm" onclick="openProfile()">📚 図鑑</button>
+      <button class="btn-amber btn-sm" id="btnFinishResearch" style="display:none" onclick="finishResearch()">🏁 研究を終了して結果を見る</button>
+    </div>
+  </div>
+  <div id="attackNotice" role="status" style="display:none;padding:8px 12px;border-radius:8px;border:1px solid #fb7185;background:#4f1422;font-weight:bold;font-size:13px;"></div>
+  <div class="status-grid">
+    <div class="hp-card">
+      <div class="hp-top"><strong class="you">PLAYER (YOU)</strong><span class="hpwrap">HP <strong id="playerHpText">100</strong> / 100</span><span id="dealtLine" style="display:none">与ダメージ累計 <strong id="dealtText">0</strong> pt</span></div>
+      <div class="hp-track" id="playerHpTrack"><div class="hp-fill" id="playerHpBar" style="width:100%"></div></div>
+    </div>
+    <div class="hp-card">
+      <div class="hp-top"><strong class="cpu">CPU LAB</strong><span class="hpwrap">HP <strong id="cpuHpText">100</strong> / 100</span><span id="noHpLine" style="display:none">🔬 HPなし</span></div>
+      <div class="hp-track" id="cpuHpTrack"><div class="hp-fill cpu" id="cpuHpBar" style="width:100%"></div></div>
+    </div>
+    <div class="turn-badge"><span>TURN</span><strong id="turnText">1</strong></div>
+  </div>
+</div>
+</header>
+
+<div class="modal-backdrop" id="structModal" onclick="this.classList.remove('open')">
+<div class="modal-box" style="max-width:460px;text-align:center">
+  <div class="modal-header"><h2 id="structTitle"></h2><button class="btn-red btn-sm" onclick="structModal.classList.remove('open')">✕ 閉じる</button></div>
+  <div id="structFormula" style="color:#93c5fd;font-family:'Courier New',monospace;margin-bottom:8px"></div>
+  <pre id="structBody" style="font-size:20px;line-height:1.7;white-space:pre-wrap;margin:10px 0;font-family:'Courier New',monospace;color:#f8fafc"></pre>
+  <div id="structInfo" style="color:#ffd166;font-weight:bold"></div>
+</div></div>
+<div class="modal-backdrop" id="recipeModal" onclick="if(event.target===this) toggleRecipeModal(false)">
+<div class="modal-box">
+  <div class="modal-header">
+    <h2>📖 反応レシピ一覧 (RECIPE BOOK)</h2>
+    <button class="btn-red btn-sm" onclick="toggleRecipeModal(false)">✕ 閉じる</button>
+  </div>
+  <div class="recipe-controls">
+    <div class="recipe-tabs">
+      <button class="btn-sm active" onclick="filterRecipes('ALL', this)">すべて表示</button>
+      <button class="btn-sm" onclick="filterRecipes('ALIPHATIC', this)">鎖式化合物</button>
+      <button class="btn-sm" onclick="filterRecipes('AROMATIC', this)">芳香族・スチレン</button>
+      <button class="btn-sm" onclick="filterRecipes('POLYMER', this)">🛡️ 高分子ポリマー (RANK 1〜8)</button>
+    </div>
+    <select id="recipeLevelFilter" class="recipe-search" onchange="renderRecipeTable()" aria-label="レベルで絞り込み"></select>
+    <input type="text" class="recipe-search" id="recipeSearchInput" placeholder="化合物名・試薬で検索..." oninput="renderRecipeTable()">
+  </div>
+  <div class="recipe-table-wrap">
+    <table class="recipe-table">
+      <thead><tr><th>カテゴリ</th><th>反応名</th><th>材料・試薬（場に出すカード）</th><th>生成物（性能・効果）</th></tr></thead>
+      <tbody id="recipeTableBody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+<main>
+<div class="modal-backdrop" id="profModal" onclick="if(event.target===this) closeProfile()">
+<div class="modal-box">
+  <div class="modal-header"><h2>👤 プロフィール・図鑑</h2><button class="btn-red btn-sm" onclick="closeProfile()">✕ 閉じる</button></div>
+  <div class="prof-sec" id="profAccount"></div>
+  <div class="prof-sec"><h3>🔁 引き継ぎコード</h3>
+    <div class="prof-row"><button class="btn-sm btn-cyan" onclick="exportCode()">コードを発行</button><button class="btn-sm" onclick="copyCode()">コピー</button></div>
+    <div class="prof-row"><textarea id="codeBox" aria-label="引き継ぎコード" placeholder="ここに発行されたコードが出ます／別端末のコードを貼り付けて読み込み" spellcheck="false"></textarea></div>
+    <div class="prof-row"><button class="btn-sm btn-green" onclick="importCode()">コードを読み込む</button></div>
+  </div>
+  <div id="profMsg" role="status"></div>
+  <div class="prof-sec"><h3>📊 記録</h3><div class="stat-grid" id="profStats"></div></div>
+  <div class="prof-sec"><h3>🏅 称号</h3><div class="ach" id="profAch"></div></div>
+  <div class="prof-sec"><h3>📚 図鑑 <small id="codexRate"></small></h3><div class="codex" id="codexGrid"></div></div>
+</div></div>
+<div class="modal-backdrop" id="pickModal" onclick="if(event.target===this) closePicker()">
+<div class="modal-box">
+  <div class="modal-header"><h2 id="pickTitle" style="font-size:16px"></h2><button class="btn-red btn-sm" onclick="closePicker()">✕ やめる</button></div>
+  <input type="text" class="recipe-search" id="pickSearch" placeholder="名前・式で検索" oninput="renderPicker()" autocomplete="off">
+  <div id="pickGrid" class="pick-grid"></div>
+</div></div>
+<div id="gameOverBox">
+  <h2 id="gameOverTitle">BATTLE COMPLETE</h2>
+  <p id="gameOverMsg" style="color:#cbd5e1;margin:4px 0 12px;"></p>
+  <button class="btn-green" onclick="initGame()">新しい研究バトルを開始する</button>
+</div>
+<div class="board">
+<div class="col">
+<section class="panel" id="cpuPanel">
+  <div class="panel-header">
+    <div class="panel-title">CPU FIELD <span class="count-pill" id="cpuFieldCount">0 / 8</span></div>
+    <span class="hint-text">相手の場は伏せられています（攻撃やシールド発動で判明）</span>
+  </div>
+  <div class="card-grid" id="cpuFieldGrid"></div>
+</section>
+<section class="panel" id="fieldPanel">
+  <div class="panel-header">
+    <div class="panel-title">PLAYER FIELD <span class="count-pill" id="playerFieldCount">0 / 8</span></div>
+    <span class="hint-text">高分子(POLYMER)を場に置いてターン終了すると、相手攻撃を無効化＋カウンター反撃を発動！</span>
+  </div>
+  <div class="card-grid" id="playerFieldGrid"></div>
+  <div class="status-banner" id="statusBanner">
+    <span id="statusGuide">【通常モード】手札をクリックで場に出せます。場のカードを選択して合成・攻撃を実行。</span>
+    <span id="recipeMatchPreview" style="color:#ffd166;font-weight:bold;"></span>
+  </div>
+  <div class="action-bar">
+    <label id="productPicker" style="display:none;align-items:center;gap:6px;font-size:12px;font-weight:bold;width:100%">⚗️ 生成物を選ぶ
+      <select id="productChoice" class="recipe-search" onchange="game.productChoice=this.value;renderAll()"></select></label>
+    <label id="naohPicker" style="display:none;align-items:center;gap:6px;font-size:12px;font-weight:bold;width:100%">🧼 水酸化ナトリウムの使い方
+      <select id="naohMode" class="recipe-search" onchange="setNaohMode(this.value)"></select></label>
+    <button class="btn-green" id="btnSynthesize" onclick="executeSynthesize()" disabled>⚗️ 反応実行 (SYNTHESIZE)</button>
+    <button class="btn-red" id="btnAttack" onclick="executeAttack()" disabled>⚔️ 攻撃 (ATTACK)</button>
+    <button class="btn-amber" id="btnRetreatMode" onclick="toggleRetreatMode()">↩️ 研究・退却 (RETREAT)</button>
+    <button class="btn-amber" id="btnConfirmRetreat" onclick="confirmRetreat()" style="display:none;">選択カードを手札に戻す（退却）</button>
+    <button class="btn-purple" id="btnExchangeMode" onclick="toggleExchangeMode()">🔄 手札交換 (2枚まで)</button>
+    <button class="btn-purple" id="btnConfirmExchange" onclick="confirmExchange()" style="display:none;">選択した手札を交換確定</button>
+    <button class="btn-cyan" id="btnEndTurn" onclick="endTurn()">⏭️ ターン終了 (END TURN)</button>
+  </div>
+</section>
+<section class="panel" id="logPanel">
+  <div class="panel-header">
+    <div class="panel-title">LABORATORY LOG</div>
+    <span class="hint-text">反応履歴・カウンターシールド発動・ダメージ記録</span>
+  </div>
+  <div class="log-box" id="logBox"></div>
+</section>
+</div>
+<div class="col">
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title">MAIN HAND（化合物・高分子） <span class="count-pill" id="mainHandCount">0 / 6 (退却上限 8)</span></div>
+    <span class="hint-text">ダメージ=Lv×5 ｜ シールドはRANK以下のLvを防ぐ ｜ アミノ酸を一緒に攻撃に出すと有効Lv+CLASS</span>
+  </div>
+  <div class="card-grid" id="mainHandGrid"></div>
+</section>
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title">SUB HAND（試薬・触媒・加熱・重合） <span class="count-pill" id="subHandCount">0 / 10 (退却上限 12)</span></div>
+    <span class="hint-text">クリックで場に出して化合物と反応・加熱・重合させる</span>
+  </div>
+  <div class="card-grid sub-grid" id="subHandGrid"></div>
+</section>
+</div>
+</div>
+</main>
+
+<script>
+const M = (id,name,formula,lv,emoji) => ({id,name,formula,kind:"molecule",lv,emoji});
+const P = (id,name,formula,rank,counterDmg,emoji) => ({id,name,formula,kind:"polymer",rank,counterDmg,emoji});
+// アミノ酸＝別種カード（kind:"amino"）。クラス＝合成最小回数−1＝Lv−2
+const AA = (id,name,formula,lv,cls,emoji) => ({id,name,formula,kind:"amino",lv,cls:lv-2,emoji});
+const COMPOUNDS = [
+  M("methane","メタン","CH₄",1,"💨"), M("ethane","エタン","C₂H₆",1,"🫧"), M("propane","プロパン","C₃H₈",1,"🔥"),
+  M("ethylene","エチレン","C₂H₄",1,"🔗"), M("propene","プロペン","C₃H₆",1,"⛓️"), M("acetylene","アセチレン","C₂H₂",1,"⚡"),
+  M("benzene","ベンゼン","C₆H₆",1,"⬡"), M("methanol","メタノール","CH₃OH",1,"🧪"),
+  M("ethyleneoxide","エチレンオキシド","C₂H₄O",2,"🔺"), M("ethyleneglycol","エチレングリコール","C₂H₆O₂",2,"💧"),
+  M("bromoethane","ブロモエタン","C₂H₅Br",2,"🟤"), M("ethanol","エタノール","C₂H₅OH",2,"🍶"), M("acetaldehyde","アセトアルデヒド","CH₃CHO",2,"🧫"),
+  M("formaldehyde","ホルムアルデヒド","HCHO",2,"🌫️"), M("formicacid","ギ酸","HCOOH",3,"🐜"), M("methylformate","ギ酸メチル","HCOOCH₃",4,"🧬"),
+  M("cumene","クメン","C₉H₁₂",2,"⬡"), M("nitrobenzene","ニトロベンゼン","C₆H₅NO₂",2,"💥"), M("benzenesulfonicacid","ベンゼンスルホン酸","C₆H₅SO₃H",2,"🧪"),
+  M("toluene","トルエン","C₇H₈",2,"⬡"), M("styrene","スチレン","C₈H₈",2,"💠"),
+  M("aceticacid","酢酸","CH₃COOH",3,"🍶"), M("diethylether","ジエチルエーテル","(C₂H₅)₂O",4,"☁️"), M("phenol","フェノール","C₆H₅OH",3,"⬡"),
+  M("acetone","アセトン","CH₃COCH₃",3,"🧴"), M("methylacetate","酢酸メチル","CH₃COOCH₃",4,"🧬"), M("benzoicacid","安息香酸","C₆H₅COOH",3,"💎"),
+  M("aniline","アニリン","C₆H₅NH₂",3,"🛢️"), M("pxylene","p-キシレン","C₈H₁₀",3,"💠"),
+  M("ethylacetate","酢酸エチル","CH₃COOC₂H₅",5,"🍐"), M("aceticanhydride","無水酢酸","(CH₃CO)₂O",4,"⚗️"), M("salicylicacid","サリチル酸","C₇H₆O₃",4,"🌿"),
+  M("terephthalicacid","テレフタル酸","C₈H₆O₄",4,"🔷"), M("parahydroxyazobenzene","パラヒドロキシアゾベンゼン","C₁₂H₁₀N₂O",6,"🟠"),
+  M("methylsalicylate","サリチル酸メチル","C₈H₈O₃",5,"🧴"), M("acetylsalicylicacid","アセチルサリチル酸","C₉H₈O₄",8,"💊"),
+  M("combustion","完全燃焼","CO₂ + H₂O（R1-2貫通）",2,"🔥"),
+  M("tnt","トリニトロトルエン","C₇H₅N₃O₆（貫通）",3,"💥"), M("picricacid","ピクリン酸","C₆H₃N₃O₇（貫通）",4,"🟡"),
+  M("pnitrophenol","p-ニトロフェノール","C₆H₅NO₃",4,"🔶"), M("paminophenol","p-アミノフェノール","C₆H₇NO",5,"🟫"),
+  M("acetaminophen","アセトアミノフェン","C₈H₉NO₂",9,"💊"),
+  M("cyclohexane","シクロヘキサン","C₆H₁₂",2,"⬢"), M("cyclohexene","シクロヘキセン","C₆H₁₀",2,"⬣"), M("bromocyclohexane","ブロモシクロヘキサン","C₆H₁₁Br",3,"🟤"), M("cyclohexanol","シクロヘキサノール","C₆H₁₁OH",3,"🧪"), M("cyclohexanone","シクロヘキサノン","C₆H₁₀O",4,"🧴"), M("benzaldehyde","ベンズアルデヒド","C₆H₅CHO",3,"🌰"), M("hexanedial","ヘキサンジアール","OHC(CH₂)₄CHO",3,"🔗"), M("adipicacid","アジピン酸","HOOC(CH₂)₄COOH",4,"🔷"), M("hexanediimine","ヘキサンジイミン","HN=CH(CH₂)₄CH=NH",4,"⛓️"), M("hmda","ヘキサメチレンジアミン","H₂N(CH₂)₆NH₂",5,"🧵"), M("sulfanilicacid","スルファニル酸","H₂NC₆H₄SO₃H",4,"🧂"), M("sulfanilamide","スルファニルアミド","H₂NC₆H₄SO₂NH₂",5,"💊"),
+  M("allylbromide","臭化アリル","CH₂=CHCH₂Br",2,"🟤"), M("allylalcohol","アリルアルコール","CH₂=CHCH₂OH",3,"🧪"),
+  M("glycerol","グリセリン","C₃H₅(OH)₃",4,"🍯"), M("nitroglycerin","ニトログリセリン","C₃H₅(ONO₂)₃（貫通）",5,"💣"),
+  M("oxylene","o-キシレン","C₈H₁₀",3,"💠"), M("phthalicacid","フタル酸","C₆H₄(COOH)₂",4,"🔷"), M("phthalicanhydride","無水フタル酸","C₈H₄O₃",5,"🔶"),
+  P("alkyd","アルキド樹脂","フタル酸グリセリン樹脂",8,35,"🎨"),
+  M("maleicanhydride","無水マレイン酸","C₄H₂O₃",2,"🟠"),
+  M("butadiene","1,3-ブタジエン","CH₂=CH-CH=CH₂",4,"〰️"), M("isoprene","イソプレン","CH₂=C(CH₃)CH=CH₂",2,"🌿"),
+  P("polyisoprene","ポリイソプレン（天然ゴム型）","-(CH₂-C(CH₃)=CH-CH₂)n-",2,5,"🟤"),
+  P("polybutadiene","ブタジエンゴム（BR）","-(CH₂-CH=CH-CH₂)n-",4,15,"⚫"),
+  P("sbr","スチレン-ブタジエンゴム（SBR）","-(CH₂-CH=CH-CH₂)n-(CH₂-CH(C₆H₅))m-",5,20,"🛞"),
+  M("naphthalene","ナフタレン","C₁₀H₈",5,"🧿"), M("naphthol","2-ナフトール","C₁₀H₇OH",6,"🟫"),
+  M("sudan1","スダンⅠ（アゾ染料）","C₁₆H₁₂N₂O",9,"🟧"), M("orange2","オレンジⅡ（アゾ染料）","C₁₆H₁₁N₂NaO₄S",10,"🍊"),
+  P("aramid","アラミド繊維","-(NH(CH₂)₆NHCO-C₆H₄-CO)n-",8,35,"🧶"),
+  M("dimethylaniline","N,N-ジメチルアニリン","C₆H₅N(CH₃)₂",4,"🟫"), M("anthranilicacid","アントラニル酸","C₇H₇NO₂",6,"🟪"),
+  M("methylorange","メチルオレンジ（指示薬）","C₁₄H₁₄N₃NaO₃S",8,"🟠"), M("methylred","メチルレッド（指示薬）","C₁₅H₁₅N₃O₂",10,"🔴"),
+  M("acrylonitrile","アクリロニトリル","CH₂=CH-CN",2,"🧪"),
+  AA("glycine","グリシン","H₂NCH₂COOH",3,0,"🧬"), AA("alanine","アラニン","H₂NCH(CH₃)COOH",3,0,"🧬"),
+  AA("asparticacid","アスパラギン酸","HOOCCH₂CH(NH₂)COOH",3,0,"🧬"), AA("betaalanine","β-アラニン","H₂NCH₂CH₂COOH",3,0,"🧬"),
+  AA("serine","セリン","H₂NCH(CH₂OH)COOH",5,0,"🧬"), AA("threonine","トレオニン","H₂NCH(CH(OH)CH₃)COOH",5,0,"🧬"),
+  M("glycolaldehyde","グリコールアルデヒド","HOCH₂CHO",4,"🍬"),
+  M("alpha_glucose","α-グルコース","C₆H₁₂O₆",7,"🍬"),
+  M("beta_glucose","β-グルコース","C₆H₁₂O₆",7,"🍬"),
+  M("fructose","フルクトース","C₆H₁₂O₆",7,"🍑"),
+  M("galactose","ガラクトース","C₆H₁₂O₆",7,"🥛"),
+  M("gluconicacid","グルコン酸","C₆H₁₂O₇",8,"🧪"),
+  M("sorbitol","ソルビトール","C₆H₁₄O₆",8,"🍬"),
+  M("maltose","マルトース（麦芽糖）","C₁₂H₂₂O₁₁",14,"🍞"),
+  M("cellobiose","セロビオース","C₁₂H₂₂O₁₁",14,"🌿"),
+  M("trehalose","トレハロース","C₁₂H₂₂O₁₁",14,"🍄"),
+  M("sucrose","スクロース（ショ糖）","C₁₂H₂₂O₁₁",14,"🧂"),
+  M("lactose","ラクトース（乳糖）","C₁₂H₂₂O₁₁",14,"🥛"),
+  P("starch","デンプン","-(α-グルコース)n-",7,30,"🌾"),
+  P("glycogen","グリコーゲン","-(α-グルコース)n-（枝分かれ）",7,30,"🥩"),
+  P("cellulose","セルロース","-(β-グルコース)n-",7,30,"🧶"),
+  P("nitrocellulose","トリニトロセルロース","[C₆H₇O₂(ONO₂)₃]n",8,35,"💥"),
+  P("acetylcellulose","トリアセチルセルロース","[C₆H₇O₂(OCOCH₃)₃]n",11,50,"🎞️"),
+  M("lacticacid","乳酸","CH₃CH(OH)COOH",3,"🥛"),
+  M("divinylbenzene","ジビニルベンゼン","C₆H₄(CH=CH₂)₂",2,"🔗"),
+  M("trimethylamine","トリメチルアミン","(CH₃)₃N",2,"🐟"),
+  P("pla","ポリ乳酸（PLA）","-[O-CH(CH₃)-CO]n-",3,10,"🌱"),
+  P("crosslinkedps","架橋ポリスチレン","スチレン・ジビニルベンゼン共重合体",3,10,"🕸️"),
+  P("pssa","ポリスチレンスルホン酸","-(CH₂-CH(C₆H₄SO₃H))n-",3,10,"🧴"),
+  P("cation_resin","強酸性陽イオン交換樹脂","架橋PS-SO₃H",4,15,"🟥"),
+  P("chloromethylps","クロロメチル化架橋PS","架橋PS-CH₂Cl",5,20,"🧷"),
+  P("anion_resin","強塩基性陰イオン交換樹脂","架橋PS-CH₂N⁺(CH₃)₃Cl⁻",7,30,"🟦"),
+  M("vinylchloride","塩化ビニル","CH₂=CHCl",2,"🧪"),
+  M("chloroprene","クロロプレン","CH₂=CCl–CH=CH₂",2,"🧪"),
+  M("acrylicacid","アクリル酸","CH₂=CHCOOH",2,"🧪"),
+  M("mma","メタクリル酸メチル","CH₂=C(CH₃)COOCH₃",4,"🧪"),
+  M("urea","尿素","(NH₂)₂CO",3,"🧫"),
+  M("caprolactam","ε-カプロラクタム","C₆H₁₁NO",5,"⭕"),
+  M("bisphenola","ビスフェノールA","(CH₃)₂C(C₆H₄OH)₂",8,"🔷"),
+  P("pvc","ポリ塩化ビニル（PVC）","-(CH₂-CHCl)n-",2,5,"🚰"),
+  P("neoprene","クロロプレンゴム","-(CH₂-CCl=CH-CH₂)n-",2,5,"🤿"),
+  P("polyacrylicacid","ポリアクリル酸","-(CH₂-CH(COOH))n-",2,5,"💧"),
+  P("sap","高吸水性樹脂（ポリアクリル酸Na）","-(CH₂-CH(COONa))n-",3,10,"🍼"),
+  P("pmma","アクリル樹脂（PMMA）","-(CH₂-C(CH₃)(COOCH₃))n-",4,15,"🔍"),
+  P("urearesin","尿素樹脂","-(NH-CO-NH-CH₂)n-",4,15,"🔌"),
+  P("nylon6","ナイロン6","-[NH-(CH₂)₅-CO]n-",5,20,"🧦"),
+  P("polycarbonate","ポリカーボネート","-[O-C₆H₄-C(CH₃)₂-C₆H₄-O-CO]n-",9,40,"💿"),
+  P("pan","ポリアクリロニトリル（アクリル繊維）","-(CH₂-CH(CN))n-",2,5,"🧵"),
+  P("nbr","ニトリルゴム（NBR）","-(CH₂-CH=CH-CH₂)n-(CH₂-CH(CN))m-",5,20,"🧤"),
+  P("abs","ABS樹脂","アクリロニトリル・ブタジエン・スチレン共重合体",6,25,"🧱"),
+  P("polyethylene","ポリエチレン","-(CH₂-CH₂)n-",1,0,"🛡️"),
+  P("polypropylene","ポリプロピレン","-(CH₂-CH(CH₃))n-",1,0,"🛡️"),
+  P("polystyrene","ポリスチレン","-(CH₂-CH(C₆H₅))n-",2,5,"🔰"),
+  P("polyvinylacetate","ポリ酢酸ビニル","-(CH₂-CH(OCOCH₃))n-",3,10,"💠"),
+  P("phenolresin","フェノール樹脂","ベークライト網状構造",4,15,"🧱"),
+  P("polyvinylalcohol","ポリビニルアルコール","-(CH₂-CH(OH))n-",4,15,"🔷"),
+  P("pet","ポリエチレンテレフタラート","PET / -(OC-C₆H₄-COO-C₂H₄)n-",5,20,"💎"),
+  P("nylon66","ナイロン66","-(NH(CH₂)₆NHCO(CH₂)₄CO)n-",8,35,"🪢"),
+  P("vinylon","ビニロン","アセタール化PVA繊維",6,25,"👑")
+];
+
+const S = (id,name,formula,emoji) => ({id,name,formula,emoji});
+const REAGENTS = [
+  S("water","水","H₂O","💧"), S("hydrogen","水素","H₂","⚪"), S("oxygen","酸素","O₂","🫧"), S("bromine","臭素","Br₂","🟤"),
+  S("sulfuric","濃硫酸","H₂SO₄","🧪"), S("mercury_cat","硫酸水銀","HgSO₄ / H₂SO₄","⚗️"), S("phosphoric_cat","リン酸触媒","H₃PO₄","🧲"),
+  S("kmno4","過マンガン酸カリウム","KMnO₄","🟪"), S("mixed_acid","混酸","HNO₃ / H₂SO₄","🔥"), S("methylchloride_alcl3","塩化メチル","CH₃Cl / AlCl₃","⚗️"),
+  S("sn_hcl","Sn/HCl","スズ・濃塩酸","🔩"), S("naoh","水酸化ナトリウム","NaOH（選択式）","🧼"), S("ozone","オゾン（分解）","O₃ → Zn","🌀"), S("ammonia","アンモニア","NH₃","💨"), S("tollens","アンモニア性硝酸銀","[Ag(NH₃)₂]⁺","🥈"), S("fehling","フェーリング液","Cu²⁺ / 塩基性","🟦"),
+  S("nano2_naoh","NaNO₂/NaOH","亜硝酸ナトリウム・NaOH","🧡"), S("heat","加熱","HEAT / Δ","♨️"), S("polymerization","重合","POLYMERIZATION","🧬"), S("hcn","シアン化水素","HCN","☠️"), S("hcl","塩化水素","HCl","🧂")
+];
+
+const NAOH_MODES=[S("naoh","水ナト","NaOH","🧼"), S("naoh_co2","水ナト+CO₂","NaOH / CO₂","🫧"), S("naoh_i2","水ナト+ヨウ素","NaOH / I₂","🟣")];
+const HEAL=10;
+const STRUCT={"methane": "H₃C–H", "ethane": "H₃C–CH₃", "propane": "H₃C–CH₂–CH₃", "ethylene": "H₂C=CH₂", "propene": "H₂C=CH–CH₃", "acetylene": "HC≡CH", "benzene": "⬡（ベンゼン環：C₆H₆）", "methanol": "H₃C–OH", "ethyleneoxide": "H₂C–CH₂ を O が橋かけした三員環\\n（H₂C–O–CH₂ 環）", "ethyleneglycol": "HO–CH₂–CH₂–OH", "bromoethane": "H₃C–CH₂–Br", "ethanol": "H₃C–CH₂–OH", "acetaldehyde": "H₃C–CH=O", "formaldehyde": "H₂C=O", "formicacid": "H–C(=O)–OH", "methylformate": "H–C(=O)–O–CH₃", "cumene": "⬡–CH(CH₃)₂", "nitrobenzene": "⬡–NO₂", "benzenesulfonicacid": "⬡–SO₃H", "toluene": "⬡–CH₃", "styrene": "⬡–CH=CH₂", "aceticacid": "H₃C–C(=O)–OH", "diethylether": "H₃C–CH₂–O–CH₂–CH₃", "phenol": "⬡–OH", "acetone": "H₃C–C(=O)–CH₃", "methylacetate": "H₃C–C(=O)–O–CH₃", "benzoicacid": "⬡–COOH", "aniline": "⬡–NH₂", "pxylene": "H₃C–⬡–CH₃（パラ：1,4位）", "ethylacetate": "H₃C–C(=O)–O–CH₂–CH₃", "aceticanhydride": "H₃C–C(=O)–O–C(=O)–CH₃", "salicylicacid": "HO–⬡–COOH（オルト：隣り合う位置）", "terephthalicacid": "HOOC–⬡–COOH（パラ：1,4位）", "parahydroxyazobenzene": "HO–⬡–N=N–⬡（OHはパラ位）", "methylsalicylate": "HO–⬡–C(=O)–O–CH₃（オルト）", "acetylsalicylicacid": "CH₃C(=O)O–⬡–COOH（オルト）", "combustion": "O=C=O ＋ H–O–H\\n（二酸化炭素と水）", "tnt": "⬡（1位CH₃、2・4・6位に NO₂）\\n2,4,6-トリニトロトルエン", "picricacid": "⬡（1位OH、2・4・6位に NO₂）\\n2,4,6-トリニトロフェノール", "pnitrophenol": "HO–⬡–NO₂（パラ）", "paminophenol": "HO–⬡–NH₂（パラ）", "acetaminophen": "HO–⬡–NH–C(=O)–CH₃（パラ）", "cyclohexane": "(CH₂)₆ の六員環（すべて単結合）", "cyclohexene": "六員環（1か所だけ C=C）", "bromocyclohexane": "六員環 C₆H₁₁–Br", "cyclohexanol": "六員環 C₆H₁₁–OH", "cyclohexanone": "六員環のうち1か所が C=O", "benzaldehyde": "⬡–CH=O", "hexanedial": "O=CH–(CH₂)₄–CH=O", "adipicacid": "HOOC–(CH₂)₄–COOH", "hexanediimine": "HN=CH–(CH₂)₄–CH=NH", "hmda": "H₂N–(CH₂)₆–NH₂", "sulfanilicacid": "H₂N–⬡–SO₃H（パラ）", "sulfanilamide": "H₂N–⬡–SO₂–NH₂（パラ）", "allylbromide": "H₂C=CH–CH₂–Br", "allylalcohol": "H₂C=CH–CH₂–OH", "glycerol": "HO–CH₂–CH(OH)–CH₂–OH", "nitroglycerin": "O₂N–O–CH₂–CH(O–NO₂)–CH₂–O–NO₂", "oxylene": "⬡（隣り合う2か所に CH₃：オルト）", "phthalicacid": "⬡（隣り合う2か所に COOH：オルト）", "phthalicanhydride": "⬡の隣り合う2か所に\\n–C(=O)–O–C(=O)– の五員環が縮合", "alkyd": "フタル酸とグリセリンがエステル結合でつながった網目状ポリエステル\\n–[O–CH₂–CH(–)–CH₂–O–C(=O)–⬡–C(=O)]n–", "maleicanhydride": "HC=CH の両端に –C(=O)–O–C(=O)– がつながる五員環", "butadiene": "H₂C=CH–CH=CH₂", "isoprene": "H₂C=C(CH₃)–CH=CH₂", "polyisoprene": "–[CH₂–C(CH₃)=CH–CH₂]n–", "polybutadiene": "–[CH₂–CH=CH–CH₂]n–", "sbr": "–[CH₂–CH=CH–CH₂]n–[CH₂–CH(⬡)]m–", "naphthalene": "⬡⬡（ベンゼン環2つが1辺を共有）", "naphthol": "ナフタレンの2位に –OH", "sudan1": "⬡–N=N–（ナフタレン1位）、2位に –OH\\n1-フェニルアゾ-2-ナフトール", "orange2": "NaO₃S–⬡–N=N–（ナフタレン1位）、2位に –OH", "polyethylene": "–[CH₂–CH₂]n–", "polypropylene": "–[CH₂–CH(CH₃)]n–", "polystyrene": "–[CH₂–CH(⬡)]n–", "polyvinylacetate": "–[CH₂–CH(O–C(=O)–CH₃)]n–", "phenolresin": "フェノールの環どうしが –CH₂– でつながった網目構造", "polyvinylalcohol": "–[CH₂–CH(OH)]n–", "pet": "–[O–CH₂CH₂–O–C(=O)–⬡–C(=O)]n–", "nylon66": "–[NH–(CH₂)₆–NH–C(=O)–(CH₂)₄–C(=O)]n–", "vinylon": "PVAのOH2つが –O–CH₂–O– で橋かけ（アセタール化）", "aramid": "–[NH–(CH₂)₆–NH–C(=O)–⬡–C(=O)]n–\\n（テレフタル酸由来の環がパラ位）", "water": "H–O–H", "hydrogen": "H–H", "oxygen": "O=O", "bromine": "Br–Br", "sulfuric": "HO–S(=O)₂–OH", "mercury_cat": "HgSO₄（硫酸水銀）＋ H₂SO₄", "phosphoric_cat": "O=P(OH)₃", "kmno4": "K⁺ ［MnO₄］⁻", "mixed_acid": "HO–NO₂（硝酸）＋ H₂SO₄", "methylchloride_alcl3": "H₃C–Cl（AlCl₃が触媒）", "sn_hcl": "Sn ＋ HCl（還元剤）", "naoh": "Na⁺ OH⁻", "naoh_co2": "Na⁺ OH⁻ ＋ O=C=O", "naoh_i2": "Na⁺ OH⁻ ＋ I–I", "ozone": "O₃（O=O⁺–O⁻）→ Zn で還元", "ammonia": "NH₃", "tollens": "［H₃N–Ag–NH₃］⁺", "fehling": "Cu²⁺（酒石酸イオンと錯体）", "nano2_naoh": "Na⁺ NO₂⁻ ＋ NaOH", "heat": "（加熱：構造式なし）", "polymerization": "（重合：構造式なし）"};
+Object.assign(STRUCT,{"dimethylaniline": "⬡–N(CH₃)₂", "anthranilicacid": "⬡（隣り合う位置に –NH₂ と –COOH：オルト）", "methylorange": "NaO₃S–⬡–N=N–⬡–N(CH₃)₂（どちらの環もパラ位）", "methylred": "HOOC–⬡–N=N–⬡–N(CH₃)₂\\n（COOHはアゾ基のオルト位、N(CH₃)₂はパラ位）"});
+Object.assign(STRUCT,{"hcn": "H–C≡N", "acrylonitrile": "H₂C=CH–C≡N", "glycine": "H₂N–CH₂–COOH", "alanine": "H₂N–CH(CH₃)–COOH", "asparticacid": "HOOC–CH₂–CH(NH₂)–COOH", "betaalanine": "H₂N–CH₂–CH₂–COOH", "serine": "H₂N–CH(CH₂OH)–COOH", "threonine": "H₂N–CH(CH(OH)CH₃)–COOH", "pan": "–[CH₂–CH(C≡N)]n–", "nbr": "–[CH₂–CH=CH–CH₂]n–[CH₂–CH(C≡N)]m–", "abs": "–[CH₂–CH(C≡N)]–[CH₂–CH=CH–CH₂]–[CH₂–CH(⬡)]–\\n（3種のモノマーの共重合）"});
+Object.assign(STRUCT,{"glycolaldehyde": "HOCH₂–CHO\n（最も小さい糖・ホルモース反応の中間体）", "alpha_glucose": "α-D-グルコピラノース（六員環）\nC1の–OHが環の下向き＝α型\n鎖状：OHC–(CHOH)₄–CH₂OH", "beta_glucose": "β-D-グルコピラノース（六員環）\nC1の–OHが環の上向き＝β型\n鎖状：OHC–(CHOH)₄–CH₂OH", "fructose": "D-フルクトース（ケトース）\n鎖状：HOCH₂–CO–(CHOH)₃–CH₂OH\n環状はフラノース／ピラノース", "galactose": "D-ガラクトース\nグルコースと4位の–OHの向きだけが違う\n鎖状：OHC–(CHOH)₄–CH₂OH", "gluconicacid": "HOCH₂–(CHOH)₄–COOH\n（グルコースのアルデヒド基が酸化されたもの）", "sorbitol": "HOCH₂–(CHOH)₄–CH₂OH\n（グルコースのアルデヒド基が還元されたもの）", "maltose": "α-グルコース –(α-1,4結合)– グルコース\n還元性あり（デンプンの分解で生じる）", "cellobiose": "β-グルコース –(β-1,4結合)– グルコース\n還元性あり（セルロースの基本単位）", "trehalose": "α-グルコース –(α,α-1,1結合)– α-グルコース\n還元性なし（非還元糖）", "sucrose": "α-グルコース –(α1→β2結合)– β-フルクトース\n還元性なし（非還元糖）。加水分解で転化糖", "lactose": "β-ガラクトース –(β-1,4結合)– グルコース\n還元性あり（乳糖）", "starch": "–[α-グルコース–(α-1,4結合)]n–\nらせん構造・分枝あり（アミロペクチンはα-1,6も）", "glycogen": "–[α-グルコース–(α-1,4／α-1,6結合)]n–\n枝分かれが非常に多い（動物のデンプン）", "cellulose": "–[β-グルコース–(β-1,4結合)]n–\n直線状。水素結合で束になり丈夫な繊維", "nitrocellulose": "[C₆H₇O₂(ONO₂)₃]n\nグルコース単位の3つの–OHが硝酸エステルに（綿火薬）", "acetylcellulose": "[C₆H₇O₂(OCOCH₃)₃]n\n3つの–OHがアセチル化（アセテート繊維・フィルム）"});
+Object.assign(STRUCT,{"lacticacid": "CH₃–CH(OH)–COOH\n（不斉炭素をもつヒドロキシ酸）", "divinylbenzene": "ベンゼン環の1,4位（または1,3位）に –CH=CH₂ が2つ\n（架橋剤）", "trimethylamine": "N(CH₃)₃\n（第三級アミン）", "pla": "–[O–CH(CH₃)–CO]n–\n（乳酸のポリエステル・生分解性）", "crosslinkedps": "ポリスチレン鎖どうしを\nジビニルベンゼン由来の橋で結んだ三次元網目", "pssa": "–[CH₂–CH(C₆H₄–SO₃H)]n–\n（水に溶ける高分子電解質）", "cation_resin": "架橋PSのベンゼン環に –SO₃H\nNa⁺ などの陽イオンと H⁺ を交換する", "chloromethylps": "架橋PSのベンゼン環に –CH₂Cl\n（陰イオン交換樹脂の前駆体）", "anion_resin": "架橋PSのベンゼン環に –CH₂–N⁺(CH₃)₃ Cl⁻\nCl⁻ などの陰イオンを交換する", "hcl": "H–Cl"});
+Object.assign(STRUCT,{"vinylchloride": "H₂C=CH–Cl", "chloroprene": "H₂C=C(Cl)–CH=CH₂", "acrylicacid": "H₂C=CH–COOH", "mma": "H₂C=C(CH₃)–COO–CH₃", "urea": "H₂N–CO–NH₂", "caprolactam": "六員環でなく七員環のラクタム\n(CH₂)₅–C(=O)–NH（環状アミド）", "bisphenola": "HO–C₆H₄–C(CH₃)₂–C₆H₄–OH", "pvc": "–[CH₂–CHCl]n–", "neoprene": "–[CH₂–C(Cl)=CH–CH₂]n–", "polyacrylicacid": "–[CH₂–CH(COOH)]n–", "sap": "–[CH₂–CH(COONa)]n–\n水を大量に抱え込む（紙おむつ）", "pmma": "–[CH₂–C(CH₃)(COOCH₃)]n–\n透明で硬い（アクリル板）", "urearesin": "–[NH–CO–NH–CH₂]n–\n（熱硬化性・ユリア樹脂）", "nylon6": "–[NH–(CH₂)₅–CO]n–", "polycarbonate": "–[O–C₆H₄–C(CH₃)₂–C₆H₄–O–CO]n–\n（透明で割れにくい）"});
+const R = (cat,inp,out,label) => ({cat,in:inp,out,label});
+const isPiercing = c => ["combustion","tnt","picricacid","nitroglycerin"].includes(c.id);
+const canBlock = (shield,a) => { const lv=a.effLv||a.lv; return isPiercing(a) ? shield.rank>lv+1 : shield.rank>=lv; };
+const A="ALIPHATIC", B="AROMATIC", C="POLYMER";
+const RECIPES = [
+  R("ALIPHATIC",["acetylene","hcl"],["vinylchloride"],"アセチレンへの塩化水素付加（塩化ビニル）"),
+  R("POLYMER",["vinylchloride","polymerization"],["pvc"],"塩化ビニルの付加重合（PVC）"),
+  R("ALIPHATIC",["acetylene","acetylene","hcl"],["chloroprene"],"アセチレンの二量化・HCl付加（クロロプレン）"),
+  R("POLYMER",["chloroprene","polymerization"],["neoprene"],"クロロプレンの付加重合（ネオプレン）"),
+  R("ALIPHATIC",["propene","oxygen","heat"],["acrylicacid"],"プロペンの接触酸化（アクリル酸）"),
+  R("POLYMER",["acrylicacid","polymerization"],["polyacrylicacid"],"アクリル酸の付加重合"),
+  R("POLYMER",["polyacrylicacid","naoh"],["sap"],"ポリアクリル酸の中和（高吸水性樹脂）"),
+  R("ALIPHATIC",["acetone","hcn","methanol","sulfuric"],["mma"],"アセトンシアンヒドリン法（MMA）"),
+  R("POLYMER",["mma","polymerization"],["pmma"],"MMAの付加重合（アクリル樹脂）"),
+  R("ALIPHATIC",["combustion","ammonia"],["urea"],"二酸化炭素とアンモニア（尿素）"),
+  R("POLYMER",["urea","formaldehyde","polymerization"],["urearesin"],"尿素とホルムアルデヒドの縮合重合"),
+  R("ALIPHATIC",["cyclohexanone","ammonia","sulfuric"],["caprolactam"],"オキシム・ベックマン転位（カプロラクタム）"),
+  R("POLYMER",["caprolactam","polymerization"],["nylon6"],"カプロラクタムの開環重合（ナイロン6）"),
+  R("AROMATIC",["phenol","phenol","acetone","sulfuric"],["bisphenola"],"フェノールとアセトンの縮合（ビスフェノールA）"),
+  R("POLYMER",["bisphenola","combustion","polymerization"],["polycarbonate"],"ビスフェノールAと炭酸源の重縮合（ポリカーボネート）"),
+  R("ALIPHATIC",["acetaldehyde","hcn","water"],["lacticacid"],"シアノヒドリン経由（乳酸）"),
+  R("POLYMER",["lacticacid","polymerization"],["pla"],"乳酸の縮合重合（ポリ乳酸）"),
+  R("AROMATIC",["benzene","ethylene","ethylene","heat"],["divinylbenzene"],"ジエチルベンゼン経由・脱水素加熱（ジビニルベンゼン）"),
+  R("ALIPHATIC",["methanol","methanol","methanol","ammonia"],["trimethylamine"],"メタノールのアミノ化（トリメチルアミン）"),
+  R("POLYMER",["styrene","divinylbenzene","polymerization"],["crosslinkedps"],"スチレンとジビニルベンゼンの共重合（架橋ポリスチレン）"),
+  R("POLYMER",["polystyrene","sulfuric"],["pssa"],"ポリスチレンのスルホン化"),
+  R("POLYMER",["crosslinkedps","sulfuric"],["cation_resin"],"架橋ポリスチレンのスルホン化（陽イオン交換樹脂）"),
+  R("POLYMER",["crosslinkedps","formaldehyde","hcl"],["chloromethylps"],"ブランクのクロロメチル化"),
+  R("POLYMER",["chloromethylps","trimethylamine"],["anion_resin"],"トリメチルアミンで4級アンモニウム化（陰イオン交換樹脂）"),
+  R("ALIPHATIC",["formaldehyde","formaldehyde","naoh"],["glycolaldehyde"],"ホルモース反応（グリコールアルデヒド）"),
+  R("ALIPHATIC",["glycolaldehyde","formaldehyde","formaldehyde","naoh"],["alpha_glucose"],"ホルモース反応（α-グルコース）"),
+  R("ALIPHATIC",["glycolaldehyde","formaldehyde","formaldehyde","naoh"],["beta_glucose"],"ホルモース反応（β-グルコース）"),
+  R("ALIPHATIC",["glycolaldehyde","formaldehyde","formaldehyde","naoh"],["fructose"],"ホルモース反応（フルクトース）"),
+  R("ALIPHATIC",["glycolaldehyde","formaldehyde","formaldehyde","naoh"],["galactose"],"ホルモース反応（ガラクトース）"),
+  R("ALIPHATIC",["alpha_glucose","water"],["beta_glucose"],"変旋光（α→β）"),
+  R("ALIPHATIC",["beta_glucose","water"],["alpha_glucose"],"変旋光（β→α）"),
+  R("ALIPHATIC",["alpha_glucose","naoh"],["fructose"],"異性化（グルコース→フルクトース）"),
+  R("ALIPHATIC",["beta_glucose","naoh"],["fructose"],"異性化（グルコース→フルクトース）"),
+  R("ALIPHATIC",["alpha_glucose","hydrogen"],["sorbitol"],"グルコースの還元（ソルビトール）"),
+  R("ALIPHATIC",["beta_glucose","hydrogen"],["sorbitol"],"グルコースの還元（ソルビトール）"),
+  {...R("ALIPHATIC",["alpha_glucose","tollens"],["gluconicacid"],"α-グルコースの銀鏡反応（グルコン酸）"),heal:"銀"},
+  {...R("ALIPHATIC",["alpha_glucose","fehling"],["gluconicacid"],"α-グルコースのフェーリング反応（グルコン酸）"),heal:"銅"},
+  {...R("ALIPHATIC",["beta_glucose","tollens"],["gluconicacid"],"β-グルコースの銀鏡反応（グルコン酸）"),heal:"銀"},
+  {...R("ALIPHATIC",["beta_glucose","fehling"],["gluconicacid"],"β-グルコースのフェーリング反応（グルコン酸）"),heal:"銅"},
+  {...R("ALIPHATIC",["fructose","tollens"],[],"フルクトースの銀鏡反応（還元性）"),heal:"銀"},
+  {...R("ALIPHATIC",["fructose","fehling"],[],"フルクトースのフェーリング反応（還元性）"),heal:"銅"},
+  {...R("ALIPHATIC",["galactose","tollens"],[],"ガラクトースの銀鏡反応（還元性）"),heal:"銀"},
+  {...R("ALIPHATIC",["galactose","fehling"],[],"ガラクトースのフェーリング反応（還元性）"),heal:"銅"},
+  {...R("ALIPHATIC",["maltose","tollens"],[],"マルトースの銀鏡反応（還元性）"),heal:"銀"},
+  {...R("ALIPHATIC",["maltose","fehling"],[],"マルトースのフェーリング反応（還元性）"),heal:"銅"},
+  {...R("ALIPHATIC",["cellobiose","tollens"],[],"セロビオースの銀鏡反応（還元性）"),heal:"銀"},
+  {...R("ALIPHATIC",["cellobiose","fehling"],[],"セロビオースのフェーリング反応（還元性）"),heal:"銅"},
+  {...R("ALIPHATIC",["lactose","tollens"],[],"ラクトースの銀鏡反応（還元性）"),heal:"銀"},
+  {...R("ALIPHATIC",["lactose","fehling"],[],"ラクトースのフェーリング反応（還元性）"),heal:"銅"},
+  R("ALIPHATIC",["alpha_glucose","alpha_glucose","heat"],["maltose"],"脱水縮合（マルトース・α-1,4結合）"),
+  R("ALIPHATIC",["alpha_glucose","alpha_glucose","heat"],["trehalose"],"脱水縮合（トレハロース・α,α-1,1結合）"),
+  R("ALIPHATIC",["beta_glucose","beta_glucose","heat"],["cellobiose"],"脱水縮合（セロビオース・β-1,4結合）"),
+  R("ALIPHATIC",["alpha_glucose","fructose","heat"],["sucrose"],"脱水縮合（スクロース）"),
+  R("ALIPHATIC",["galactose","alpha_glucose","heat"],["lactose"],"脱水縮合（ラクトース）"),
+  R("ALIPHATIC",["galactose","beta_glucose","heat"],["lactose"],"脱水縮合（ラクトース）"),
+  R("ALIPHATIC",["sucrose","water","phosphoric_cat"],["alpha_glucose","fructose"],"スクロースの加水分解（転化糖）"),
+  R("ALIPHATIC",["maltose","water","phosphoric_cat"],["alpha_glucose","alpha_glucose"],"マルトースの加水分解"),
+  R("ALIPHATIC",["trehalose","water","phosphoric_cat"],["alpha_glucose","alpha_glucose"],"トレハロースの加水分解"),
+  R("ALIPHATIC",["cellobiose","water","phosphoric_cat"],["beta_glucose","beta_glucose"],"セロビオースの加水分解"),
+  R("ALIPHATIC",["lactose","water","phosphoric_cat"],["galactose","alpha_glucose"],"ラクトースの加水分解"),
+  R("POLYMER",["alpha_glucose","polymerization"],["starch"],"α-グルコースの縮合重合（デンプン）"),
+  R("POLYMER",["alpha_glucose","polymerization"],["glycogen"],"α-グルコースの縮合重合（グリコーゲン）"),
+  R("POLYMER",["beta_glucose","polymerization"],["cellulose"],"β-グルコースの縮合重合（セルロース）"),
+  R("POLYMER",["cellulose","mixed_acid"],["nitrocellulose"],"セルロースのニトロ化（トリニトロセルロース）"),
+  R("POLYMER",["cellulose","aceticanhydride"],["acetylcellulose","aceticacid"],"セルロースのアセチル化（トリアセチルセルロース）"),
+  R("ALIPHATIC",["propene","ammonia","oxygen"],["acrylonitrile"],"プロペンのアンモ酸化（アクリロニトリル）"),
+  R("ALIPHATIC",["acetylene","hcn"],["acrylonitrile"],"アセチレンへのシアン化水素付加（アクリロニトリル）"),
+  R("ALIPHATIC",["formaldehyde","ammonia","hcn"],["glycine"],"ストレッカー合成（グリシン）"),
+  R("ALIPHATIC",["acetaldehyde","ammonia","hcn"],["alanine"],"ストレッカー合成（アラニン）"),
+  R("ALIPHATIC",["maleicanhydride","ammonia","water"],["asparticacid"],"マレイン酸へのアンモニア付加（アスパラギン酸）"),
+  R("ALIPHATIC",["acrylonitrile","ammonia","water"],["betaalanine"],"アクリロニトリルのアミノ化・加水分解（β-アラニン）"),
+  R("ALIPHATIC",["glycine","formaldehyde"],["serine"],"グリシンのヒドロキシメチル化（セリン）"),
+  R("ALIPHATIC",["glycine","acetaldehyde"],["threonine"],"グリシンのアルドール型付加（トレオニン）"),
+  R("POLYMER",["acrylonitrile","polymerization"],["pan"],"アクリロニトリルの付加重合（PAN）"),
+  R("POLYMER",["butadiene","acrylonitrile","polymerization"],["nbr"],"ブタジエンとアクリロニトリルの共重合（NBR）"),
+  R("POLYMER",["acrylonitrile","butadiene","styrene","polymerization"],["abs"],"ABS樹脂の共重合"),
+  R("ALIPHATIC",["methylacetate","naoh"],["methanol","aceticacid"],"酢酸メチルのけん化"),
+  R("ALIPHATIC",["ethylacetate","naoh"],["ethanol","aceticacid"],"酢酸エチルのけん化"),
+  R("ALIPHATIC",["methylformate","naoh"],["methanol","formicacid"],"ギ酸メチルのけん化"),
+  R("AROMATIC",["methylsalicylate","naoh"],["methanol","salicylicacid"],"サリチル酸メチルのけん化"),
+  R("AROMATIC",["acetylsalicylicacid","naoh"],["salicylicacid","aceticacid"],"アスピリンのけん化"),
+  R("AROMATIC",["acetaminophen","naoh"],["paminophenol","aceticacid"],"アセトアミノフェンの加水分解"),
+  R("ALIPHATIC",["aceticanhydride","water"],["aceticacid","aceticacid"],"無水酢酸の加水分解"),
+  R("AROMATIC",["phthalicanhydride","water"],["phthalicacid"],"無水フタル酸の加水分解"),
+  R("ALIPHATIC",["acetaldehyde","hydrogen"],["ethanol"],"アセトアルデヒドの還元"),
+  R("ALIPHATIC",["formaldehyde","hydrogen"],["methanol"],"ホルムアルデヒドの還元"),
+  R("ALIPHATIC",["cyclohexanone","hydrogen"],["cyclohexanol"],"シクロヘキサノンの水素付加"),
+  R("AROMATIC",["phenol","hydrogen"],["cyclohexanol"],"フェノールの水素付加"),
+  R("AROMATIC",["nitrobenzene","hydrogen"],["aniline"],"ニトロベンゼンの接触還元"),
+  R("AROMATIC",["pnitrophenol","hydrogen"],["paminophenol"],"p-ニトロフェノールの接触還元"),
+  R("ALIPHATIC",["adipicacid","ammonia","hydrogen"],["hmda"],"アジピン酸からジアミン合成（アンモニア・水素）"),
+  R("ALIPHATIC",["glycerol","hydrogen"],["ethyleneglycol"],"グリセリンの水素化分解"),
+  R("AROMATIC",["toluene","oxygen"],["benzaldehyde"],"トルエンの部分酸化"),
+  R("AROMATIC",["benzene","oxygen","heat"],["maleicanhydride"],"ベンゼンの接触酸化（無水マレイン酸）"),
+  R("AROMATIC",["pxylene","oxygen"],["terephthalicacid"],"p-キシレンの酸化（テレフタル酸）"),
+  R("AROMATIC",["naphthalene","kmno4"],["phthalicacid"],"ナフタレンのKMnO₄酸化"),
+  R("ALIPHATIC",["cyclohexanone","kmno4"],["adipicacid"],"シクロヘキサノンの酸化（アジピン酸）"),
+  R("ALIPHATIC",["ethylene","oxygen","water"],["acetaldehyde"],"エチレンの酸化（ヴァッカー法）"),
+  R("ALIPHATIC",["ethanol","sulfuric","heat"],["ethylene"],"エタノールの分子内脱水"),
+  R("ALIPHATIC",["ethane","heat"],["ethylene"],"エタンの熱分解"),
+  R("ALIPHATIC",["propane","heat"],["propene"],"プロパンの脱水素"),
+  R("ALIPHATIC",["methane","methane","heat"],["acetylene"],"メタンの高温分解（アセチレン）"),
+  R("AROMATIC",["acetylene","acetylene","acetylene","heat"],["benzene"],"アセチレンの三量化（ベンゼン）"),
+  R("AROMATIC",["cyclohexane","heat"],["benzene"],"シクロヘキサンの脱水素"),
+  R("ALIPHATIC",["butadiene","ethylene"],["cyclohexene"],"ディールス・アルダー反応"),
+  R("AROMATIC",["salicylicacid","heat"],["phenol"],"サリチル酸の脱炭酸"),
+  R("AROMATIC",["benzoicacid","naoh","heat"],["benzene"],"安息香酸の脱炭酸"),
+  R("ALIPHATIC",["aceticacid","naoh","heat"],["methane"],"酢酸ナトリウムの脱炭酸（メタン）"),
+  R("ALIPHATIC",["ethane","bromine"],["bromoethane"],"エタンの臭素置換"),
+  R("ALIPHATIC",["bromoethane","naoh"],["ethanol"],"ブロモエタンの加水分解"),
+  R("ALIPHATIC",["bromoethane","naoh","heat"],["ethylene"],"ブロモエタンの脱離"),
+  R("ALIPHATIC",["bromoethane","water"],["ethanol"],"ブロモエタンの加水分解（水）"),
+  R("ALIPHATIC",["bromocyclohexane","naoh"],["cyclohexanol"],"ブロモシクロヘキサンの加水分解"),
+  R("ALIPHATIC",["bromocyclohexane","naoh","heat"],["cyclohexene"],"ブロモシクロヘキサンの脱離"),
+  R("ALIPHATIC",["allylbromide","naoh"],["allylalcohol"],"臭化アリルの加水分解"),
+  R("AROMATIC",["benzenesulfonicacid","naoh"],["phenol"],"ベンゼンスルホン酸のアルカリ融解"),
+  {...R("ALIPHATIC",["methylformate","tollens"],["methanol"],"ギ酸メチルの銀鏡反応"),heal:"銀"},
+  R("POLYMER",["phenol","formaldehyde","naoh","polymerization"],["phenolresin"],"フェノール樹脂（レゾール）"),
+  R("AROMATIC",["aniline","methanol","sulfuric"],["dimethylaniline"],"アニリンのN-メチル化（簡略）"),
+  R("AROMATIC",["phthalicanhydride","ammonia","bromine","naoh"],["anthranilicacid"],"フタルイミド経由・ホフマン転位（アントラニル酸）"),
+  R("AROMATIC",["sulfanilicacid","dimethylaniline","nano2_naoh"],["methylorange"],"ジアゾ化・カップリング（メチルオレンジ）"),
+  R("AROMATIC",["anthranilicacid","dimethylaniline","nano2_naoh"],["methylred"],"ジアゾ化・カップリング（メチルレッド）"),
+  R("POLYMER",["terephthalicacid","hmda","polymerization"],["aramid"],"テレフタル酸とヘキサメチレンジアミンの縮合重合（アラミド繊維）"),
+  R("AROMATIC",["benzene","butadiene","heat"],["naphthalene"],"ベンゼンとブタジエンからナフタレン（簡略）"),
+  R("AROMATIC",["naphthalene","oxygen","heat"],["phthalicanhydride"],"ナフタレンの接触酸化（無水フタル酸）"),
+  R("AROMATIC",["naphthalene","sulfuric","naoh"],["naphthol"],"ナフタレンのスルホン化・アルカリ融解（2-ナフトール）"),
+  R("AROMATIC",["aniline","naphthol","nano2_naoh"],["sudan1"],"ジアゾ化・カップリング（スダンⅠ）"),
+  R("AROMATIC",["sulfanilicacid","naphthol","nano2_naoh"],["orange2"],"ジアゾ化・カップリング（オレンジⅡ）"),
+  R("ALIPHATIC",["ethanol","ethanol","heat"],["butadiene"],"エタノールからブタジエン（レベデフ法）"),
+  R("ALIPHATIC",["propene","propene","heat"],["isoprene"],"プロペン二量化経由のイソプレン合成（簡略）"),
+  R("POLYMER",["isoprene","polymerization"],["polyisoprene"],"イソプレンの付加重合（ポリイソプレン）"),
+  R("POLYMER",["butadiene","polymerization"],["polybutadiene"],"ブタジエンの付加重合（BR）"),
+  R("POLYMER",["butadiene","styrene","polymerization"],["sbr"],"ブタジエンとスチレンの共重合（SBR）"),
+  R("AROMATIC",["benzene","kmno4"],["maleicanhydride"],"ベンゼンの酸化開裂（無水マレイン酸＋CO₂＋H₂O）"),
+  {...R("ALIPHATIC",["ethanol","naoh_i2"],["formicacid"],"エタノールのヨードホルム反応"),heal:"ヨードホルム"},
+  {...R("ALIPHATIC",["acetaldehyde","naoh_i2"],["formicacid"],"アセトアルデヒドのヨードホルム反応"),heal:"ヨードホルム"},
+  R("ALIPHATIC",["propene","bromine","heat"],["allylbromide"],"プロペンの高温臭素化（臭化アリル）"),
+  R("ALIPHATIC",["allylbromide","water"],["allylalcohol"],"臭化アリルの加水分解（アリルアルコール）"),
+  R("ALIPHATIC",["allylalcohol","kmno4"],["glycerol"],"アリルアルコールのKMnO₄酸化（グリセリン）"),
+  R("ALIPHATIC",["glycerol","mixed_acid"],["nitroglycerin"],"グリセリンのニトロ化（ニトログリセリン・防御貫通）"),
+  R("ALIPHATIC",["ethylene","ozone"],["formaldehyde","formaldehyde"],"エチレンのオゾン分解"),
+  R("ALIPHATIC",["propene","ozone"],["formaldehyde","acetaldehyde"],"プロペンのオゾン分解"),
+  R("AROMATIC",["styrene","ozone"],["benzaldehyde","formaldehyde"],"スチレンのオゾン分解"),
+  R("ALIPHATIC",["cyclohexene","ozone"],["hexanedial"],"シクロヘキセンのオゾン分解"),
+  R("ALIPHATIC",["ethylene","kmno4"],["formaldehyde","formaldehyde"],"エチレンのKMnO₄開裂"),
+  R("ALIPHATIC",["propene","kmno4"],["formaldehyde","acetaldehyde"],"プロペンのKMnO₄開裂"),
+  R("AROMATIC",["styrene","kmno4"],["benzaldehyde","formaldehyde"],"スチレンのKMnO₄開裂"),
+  R("ALIPHATIC",["cyclohexene","kmno4"],["hexanedial"],"シクロヘキセンのKMnO₄開裂"),
+  R("ALIPHATIC",["ethylene","kmno4"],["ethyleneglycol"],"エチレンのKMnO₄酸化（ジオール化）"),
+  R("ALIPHATIC",["benzene","hydrogen"],["cyclohexane"],"ベンゼンの水素付加（シクロヘキサン）"),
+  R("ALIPHATIC",["benzene","hydrogen"],["cyclohexene"],"ベンゼンの部分水素付加（シクロヘキセン）"),
+  R("ALIPHATIC",["cyclohexene","hydrogen"],["cyclohexane"],"シクロヘキセンの水素付加"),
+  R("ALIPHATIC",["cyclohexane","bromine"],["bromocyclohexane"],"シクロヘキサンの臭素置換（光）"),
+  R("ALIPHATIC",["cyclohexane","oxygen"],["cyclohexanol"],"シクロヘキサンの酸化"),
+  R("ALIPHATIC",["cyclohexanol","sulfuric"],["cyclohexene"],"シクロヘキサノールの脱水"),
+  R("ALIPHATIC",["cyclohexanol","kmno4"],["cyclohexanone"],"シクロヘキサノールの酸化"),
+  R("AROMATIC",["benzaldehyde","oxygen"],["benzoicacid"],"ベンズアルデヒドの酸化"),
+  {...R("AROMATIC",["benzaldehyde","tollens"],["benzoicacid"],"ベンズアルデヒドの銀鏡反応"),heal:"銀"},
+  R("ALIPHATIC",["hexanedial","kmno4"],["adipicacid"],"ヘキサンジアールの酸化（アジピン酸）"),
+  {...R("ALIPHATIC",["hexanedial","tollens"],["adipicacid"],"ヘキサンジアールの銀鏡反応"),heal:"銀"},
+  {...R("ALIPHATIC",["hexanedial","fehling"],["adipicacid"],"ヘキサンジアールのフェーリング反応"),heal:"銅"},
+  R("ALIPHATIC",["hexanedial","ammonia"],["hexanediimine"],"ヘキサンジアールとアンモニア（イミン化）"),
+  R("ALIPHATIC",["hexanediimine","hydrogen"],["hmda"],"イミンの水素付加（ジアミン合成）"),
+  R("POLYMER",["hmda","adipicacid","polymerization"],["nylon66"],"ナイロン66の縮合重合"),
+  R("AROMATIC",["aniline","sulfuric"],["sulfanilicacid"],"アニリンのスルホン化"),
+  R("AROMATIC",["sulfanilicacid","ammonia"],["sulfanilamide"],"スルファニルアミド合成"),
+  R("AROMATIC",["toluene","mixed_acid"],["tnt"],"トルエンのニトロ化（TNT・防御貫通）"),
+  R("AROMATIC",["phenol","mixed_acid"],["picricacid"],"フェノールのニトロ化（ピクリン酸・防御貫通）"),
+  R("AROMATIC",["phenol","mixed_acid"],["pnitrophenol"],"フェノールのニトロ化（p-ニトロフェノール）"),
+  R("AROMATIC",["pnitrophenol","sn_hcl"],["paminophenol"],"p-ニトロフェノールの還元"),
+  R("AROMATIC",["paminophenol","aceticanhydride"],["acetaminophen","aceticacid"],"p-アミノフェノールのアセチル化"),
+  {...R("ALIPHATIC",["formaldehyde","tollens"],["formicacid"],"ホルムアルデヒドの銀鏡反応"),heal:"銀"},
+  {...R("ALIPHATIC",["acetaldehyde","tollens"],["aceticacid"],"アセトアルデヒドの銀鏡反応"),heal:"銀"},
+  {...R("ALIPHATIC",["formicacid","tollens"],[],"ギ酸の銀鏡反応（CO₂とH₂Oになる）"),heal:"銀"},
+  {...R("ALIPHATIC",["formaldehyde","fehling"],["formicacid"],"ホルムアルデヒドのフェーリング反応"),heal:"銅"},
+  {...R("ALIPHATIC",["acetaldehyde","fehling"],["aceticacid"],"アセトアルデヒドのフェーリング反応"),heal:"銅"},
+  {...R("ALIPHATIC",["acetone","naoh_i2"],["aceticacid"],"アセトンのヨードホルム反応"),heal:"ヨードホルム"},
+  R("ALIPHATIC",["ethylene","oxygen"],["ethyleneoxide"],"エチレンの酸化（エチレンオキシド）"),
+  R("ALIPHATIC",["ethyleneoxide","water"],["ethyleneglycol"],"エチレンオキシドの加水分解"),
+  R("AROMATIC",["benzenesulfonicacid","naoh_co2"],["phenol"],"ベンゼンスルホン酸からのフェノール合成"),
+  R("AROMATIC",["aniline","nano2_naoh","water"],["phenol"],"アニリンのジアゾ化・加水分解"),
+  R("ALIPHATIC",["methane","oxygen"],["combustion"],"メタンの完全燃焼（RANK 1-2を貫通）"),
+  R("ALIPHATIC",["ethane","oxygen"],["combustion"],"エタンの完全燃焼（RANK 1-2を貫通）"),
+  R("ALIPHATIC",["propane","oxygen"],["combustion"],"プロパンの完全燃焼（RANK 1-2を貫通）"),
+  R(A,["ethylene","hydrogen"],["ethane"],"エチレンの水素付加"),
+  R(A,["propene","hydrogen"],["propane"],"プロペンの水素付加"),
+  R(A,["acetylene","hydrogen"],["ethylene"],"アセチレンの部分水素付加"),
+  R(A,["ethylene","bromine"],["bromoethane"],"エチレンへの臭素付加"),
+  R(A,["ethylene","water","phosphoric_cat"],["ethanol"],"エチレンの水和（リン酸触媒）"),
+  R(A,["acetylene","water","mercury_cat"],["acetaldehyde"],"アセチレンの水和・異性化"),
+  R(A,["methanol","oxygen"],["formaldehyde"],"メタノールの酸化"),
+  R(A,["methanol","kmno4"],["formaldehyde"],"メタノールの酸化（KMnO₄）"),
+  R(A,["formaldehyde","oxygen"],["formicacid"],"ホルムアルデヒドの酸化"),
+  R(A,["formaldehyde","kmno4"],["formicacid"],"ホルムアルデヒドの酸化（KMnO₄）"),
+  R(A,["formicacid","methanol","sulfuric"],["methylformate"],"ギ酸とメタノールのエステル化"),
+  R(A,["ethanol","oxygen"],["acetaldehyde"],"エタノールの酸化"),
+  R(A,["ethanol","kmno4"],["acetaldehyde"],"エタノールの酸化（KMnO₄）"),
+  R(A,["acetaldehyde","oxygen"],["aceticacid"],"アセトアルデヒドの酸化"),
+  R(A,["acetaldehyde","kmno4"],["aceticacid"],"アセトアルデヒドの酸化（KMnO₄）"),
+  R(A,["ethanol","ethanol","sulfuric"],["diethylether"],"エタノールの分子間脱水"),
+  R(A,["aceticacid","methanol","sulfuric"],["methylacetate"],"酢酸とメタノールのエステル化"),
+  R(A,["aceticacid","ethanol","sulfuric"],["ethylacetate"],"酢酸とエタノールのエステル化"),
+  R(A,["aceticacid","heat"],["aceticanhydride"],"酢酸の加熱脱水（無水酢酸合成）"),
+  R(A,["aceticanhydride","methanol"],["methylacetate","aceticacid"],"無水酢酸によるメタノールのエステル化"),
+  R(A,["aceticanhydride","ethanol"],["ethylacetate","aceticacid"],"無水酢酸によるエタノールのエステル化"),
+  R(B,["benzene","propene"],["cumene"],"ベンゼンのアルキル化（クメン合成）"),
+  R(B,["cumene","oxygen"],["phenol","acetone"],"クメン法（酸化・酸分解）"),
+  R(B,["benzene","mixed_acid"],["nitrobenzene"],"ベンゼンのニトロ化"),
+  R(B,["nitrobenzene","sn_hcl"],["aniline"],"ニトロベンゼンの還元（アニリン合成）"),
+  R(B,["aniline","phenol","nano2_naoh"],["parahydroxyazobenzene"],"ジアゾ化・アゾカップリング"),
+  R(B,["benzene","sulfuric"],["benzenesulfonicacid"],"ベンゼンのスルホン化"),
+  R(B,["benzene","methylchloride_alcl3"],["toluene"],"フリーデル・クラフツ・アルキル化"),
+  R(B,["toluene","kmno4"],["benzoicacid"],"トルエン側鎖の酸化"),
+  R(B,["toluene","methylchloride_alcl3"],["pxylene"],"トルエンの追加メチル化（p-キシレン）"),
+  R(B,["toluene","methylchloride_alcl3"],["oxylene"],"トルエンの追加メチル化（o-キシレン）"),
+  R(B,["oxylene","kmno4"],["phthalicacid"],"o-キシレンの酸化（フタル酸）"),
+  R(B,["phthalicacid","heat"],["phthalicanhydride"],"フタル酸の加熱脱水（無水フタル酸）"),
+  R(C,["phthalicanhydride","glycerol","polymerization"],["alkyd"],"アルキド樹脂の縮合重合"),
+  R(B,["pxylene","kmno4"],["terephthalicacid"],"p-キシレンの酸化（テレフタル酸合成）"),
+  R(B,["benzene","ethylene","heat"],["styrene"],"エチルベンゼン経由・脱水素加熱（スチレン）"),
+  R(B,["phenol","naoh_co2"],["salicylicacid"],"コルベ・シュミット反応（サリチル酸）"),
+  R(B,["salicylicacid","methanol","sulfuric"],["methylsalicylate"],"サリチル酸のエステル化（サリチル酸メチル）"),
+  R(B,["salicylicacid","aceticanhydride"],["acetylsalicylicacid","aceticacid"],"サリチル酸のアセチル化（アスピリン）"),
+  R(B,["salicylicacid","aceticanhydride","sulfuric"],["acetylsalicylicacid","aceticacid"],"サリチル酸のアセチル化（濃硫酸触媒）"),
+  R(C,["ethylene","polymerization"],["polyethylene"],"エチレンの付加重合"),
+  R(C,["propene","polymerization"],["polypropylene"],"プロペンの付加重合"),
+  R(C,["styrene","polymerization"],["polystyrene"],"スチレンの付加重合"),
+  R(C,["acetylene","aceticacid","mercury_cat","polymerization"],["polyvinylacetate"],"酢酸ビニル経由・付加重合（一本化ルート）"),
+  R(C,["phenol","formaldehyde","polymerization"],["phenolresin"],"フェノール・ホルムアルデヒド縮合重合"),
+  R(C,["polyvinylacetate","naoh"],["polyvinylalcohol"],"ポリ酢酸ビニルのけん化（PVA合成）"),
+  R(C,["polyvinylacetate","naoh_co2"],["polyvinylalcohol"],"ポリ酢酸ビニルのアルカリけん化（PVA）"),
+  R(C,["terephthalicacid","ethyleneglycol","polymerization"],["pet"],"テレフタル酸・エチレングリコール縮合重合"),
+  R(C,["polyvinylalcohol","formaldehyde"],["vinylon"],"PVAのアセタール化（ビニロン合成）")
+];
+
+const MAIN_WEIGHTS = {ethylene:1.5,acetylene:1.5,benzene:2.5};
+const SUB_WEIGHTS = {water:2,oxygen:2.5,kmno4:2,polymerization:1.5,mercury_cat:1.5,phosphoric_cat:1.5};
+const UNLOCKED_WEIGHT=1, EXCHANGE_LIMIT=2;
+const MAX_FIELD=8, DRAW_MAIN_TARGET=6, DRAW_SUB_TARGET=10, RETREAT_MAIN_CAP=8, RETREAT_SUB_CAP=12;
+const CPU_LEVELS={
+  weak:{label:"弱い",deploy:1,chance:0.5,turnOffset:-2},
+  normal:{label:"普通",deploy:2,chance:1,turnOffset:0},
+  strong:{label:"強い",deploy:3,chance:1.5,turnOffset:2},
+  drk:{label:"Dr.K",deploy:4,chance:2.2,turnOffset:5,smart:true,pierce:0.6,minAtk:2,assist:true}
+};
+let difficulty="normal";
+/* ===== プロフィール（この端末のブラウザに保存） ===== */
+const PROF_KEY="organiclab51-profiles", LAST_KEY="organiclab51-last";
+let profile=null;
+const newStats=()=>({rating:1000,ratingMax:1000,beat:{},dmg:0,played:0,wins:0,losses:0,research:0,researchBest:0,synthTotal:0,synth:{}});
+function normProfile(p){ const d=newStats(); p.stats=p.stats||{}; Object.keys(d).forEach(k=>{ if(p.stats[k]===undefined) p.stats[k]=d[k]; }); return p; }
+function loadAllProfiles(){ try{ return JSON.parse(localStorage.getItem(PROF_KEY))||{}; }catch(e){ return {}; } }
+function saveProfile(){
+  if(!profile) return;
+  profile.updated=Date.now();
+  try{ const all=loadAllProfiles(); all[profile.name]=profile; localStorage.setItem(PROF_KEY,JSON.stringify(all)); localStorage.setItem(LAST_KEY,profile.name); }catch(e){}
+}
+async function hashPw(pw,salt){
+  const t=salt+":"+pw;
+  try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ let h=5381; for(const ch of t) h=((h*33)^ch.charCodeAt(0))>>>0; return "f"+h.toString(16); }
+}
+const profMsg=t=>{ $("profMsg").textContent=t; };
+function rec(fn){ if(!profile) return; fn(profile.stats); saveProfile(); }
+function recordSynth(outs){ rec(s=>{ outs.forEach(o=>{ s.synth[o.id]=(s.synth[o.id]||0)+1; s.synthTotal++; }); }); }
+function trackDamage(){
+  if(!game) return;
+  if(game.seenCpu!=null&&game.cpuHP<game.seenCpu){ const d=game.seenCpu-game.cpuHP; rec(s=>{ s.dmg+=d; }); }
+  game.seenCpu=game.cpuHP;
+}
+const CPU_RATING={weak:700,normal:1000,strong:1300,drk:1700};
+const RATE_K=32;
+function ratingTitle(r){ return r>=2000?"Dr.K級":r>=1800?"博士":r>=1600?"教授":r>=1400?"准教授":r>=1200?"主任研究員":r>=1000?"研究員":r>=800?"助手":"見習い"; }
+function calcRating(R,opp,win){
+  const e=1/(1+Math.pow(10,(opp-R)/400));
+  let d=Math.round(RATE_K*((win?1:0)-e));
+  if(win&&d<1) d=1; if(!win&&d>-1) d=-1;
+  return d;
+}
+function recordResult(win){
+  if(!profile) return;
+  const online=typeof net!=="undefined"&&net.active;
+  const opp=online?(net.oppRating||1000):(CPU_RATING[difficulty]||1000);
+  const who=online?"対人":(CPU_LEVELS[difficulty]?CPU_LEVELS[difficulty].label:"CPU");
+  let text="";
+  rec(s=>{
+    s.played++; if(win) s.wins++; else s.losses++;
+    if(win&&!online){ s.beat=s.beat||{}; s.beat[difficulty]=(s.beat[difficulty]||0)+1; }
+    const before=s.rating??1000, d=calcRating(before,opp,win);
+    s.rating=Math.max(0,before+d); s.ratingMax=Math.max(s.ratingMax||1000,s.rating);
+    text=`［レート ${before} → ${s.rating}（${d>0?"+":""}${s.rating-before}）／相手：${who} ${opp}］`;
+  });
+  const m=$("gameOverMsg"); if(m&&text) m.textContent+=" "+text;
+}
+function recordResearch(dealt){ rec(s=>{ s.played++; s.research++; if(dealt>s.researchBest) s.researchBest=dealt; }); }
+const synthesizable=()=>new Set(RECIPES.flatMap(r=>r.out));
+function codexCounts(){
+  const all=synthesizable(), st=profile?profile.stats.synth:{};
+  const found=[...all].filter(id=>st[id]>0).length;
+  return {found,total:all.size};
+}
+const ACHIEVEMENTS=[
+  ["初めての合成",p=>p.synthTotal>=1],["合成10回",p=>p.synthTotal>=10],["合成50回",p=>p.synthTotal>=50],["合成200回",p=>p.synthTotal>=200],
+  ["総ダメージ100",p=>p.dmg>=100],["総ダメージ500",p=>p.dmg>=500],["総ダメージ2000",p=>p.dmg>=2000],["総ダメージ10000",p=>p.dmg>=10000],
+  ["初勝利",p=>p.wins>=1],["Dr.Kに勝利",p=>(p.beat&&p.beat.drk)>0],["レート1200",p=>(p.ratingMax||0)>=1200],["レート1500",p=>(p.ratingMax||0)>=1500],["レート1800",p=>(p.ratingMax||0)>=1800],["10勝",p=>p.wins>=10],["研究記録300",p=>p.researchBest>=300],["研究記録1000",p=>p.researchBest>=1000],
+  ["図鑑25%",()=>{const c=codexCounts();return c.found/c.total>=.25}],["図鑑50%",()=>{const c=codexCounts();return c.found/c.total>=.5}],
+  ["図鑑75%",()=>{const c=codexCounts();return c.found/c.total>=.75}],["図鑑コンプリート",()=>{const c=codexCounts();return c.found>=c.total}],
+  ["アミノ酸マスター",p=>COMPOUNDS.filter(c=>c.kind==="amino").every(c=>p.synth[c.id]>0)],
+  ["高分子マスター",p=>COMPOUNDS.filter(c=>c.kind==="polymer").every(c=>p.synth[c.id]>0)]
+];
+function refreshProfUI(){
+  $("homeProf").textContent=profile?profile.name:"ゲスト";
+  if(!$("profModal").classList.contains("open")) return;
+  const acc=$("profAccount");
+  if(profile){
+    acc.innerHTML='<h3>アカウント</h3><div class="prof-row"><span>ログイン中：<b id="accName"></b></span><button class="btn-sm btn-red" onclick="logoutProfile()">ログアウト</button></div><small style="color:#93a9cc">記録はこの端末のブラウザに自動保存されます。</small>';
+    $("accName").textContent=profile.name;
+  } else {
+    acc.innerHTML='<h3>アカウント（ゲスト：記録は残りません）</h3><div class="prof-row"><input id="pfName" maxlength="12" placeholder="ユーザー名" autocomplete="username"><input id="pfPass" type="password" maxlength="32" placeholder="パスワード(4文字以上)" autocomplete="current-password"></div><div class="prof-row"><button class="btn-sm btn-cyan" onclick="loginProfile()">ログイン</button><button class="btn-sm btn-green" onclick="createProfile()">新規作成</button></div>';
+  }
+  const s=profile?profile.stats:newStats(), c=codexCounts();
+  const items=[["レート",profile?`${s.rating??1000}（${ratingTitle(s.rating??1000)}）`:"—"],["最高レート",s.ratingMax??1000],["与ダメージ総計",s.dmg],["プレイ回数",s.played],["勝ち",s.wins],["負け",s.losses],["研究モード回数",s.research],["研究モード最高",s.researchBest],["合成総回数",s.synthTotal],["図鑑",`${c.found} / ${c.total}`]];
+  $("profStats").innerHTML=items.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("");
+  $("profAch").innerHTML=ACHIEVEMENTS.map(([n,f])=>`<span class="${profile&&f(s)?"on":""}">${n}</span>`).join("");
+  $("codexRate").textContent=`発見 ${c.found} / ${c.total}（${c.total?Math.round(c.found/c.total*100):0}%）`;
+  const all=synthesizable(), groups=new Map();
+  COMPOUNDS.filter(o=>all.has(o.id)).forEach(o=>{ const g=recipeGroup({out:[o.id]}); if(!groups.has(g.key)) groups.set(g.key,{g,list:[]}); groups.get(g.key).list.push(o); });
+  let html="";
+  [...groups.values()].sort((a,b)=>a.g.order-b.g.order).forEach(({g,list})=>{
+    html+=`<div class="cx-head">${g.label}</div>`;
+    list.forEach(o=>{ const n=s.synth[o.id]||0; html+=n?`<div class="cx"><b>${o.emoji} ${o.name}</b><small>${o.formula}</small><small>合成 ${n}回</small></div>`:`<div class="cx no"><b>？？？</b><small>未発見</small></div>`; });
+  });
+  $("codexGrid").innerHTML=html;
+}
+function openProfile(){ $("profModal").classList.add("open"); profMsg(""); refreshProfUI(); }
+function closeProfile(){ $("profModal").classList.remove("open"); }
+function cleanName(){ return ($("pfName").value||"").trim().slice(0,12); }
+async function createProfile(){
+  const name=cleanName(), pw=$("pfPass").value;
+  if(!name||pw.length<4){ profMsg("ユーザー名と、4文字以上のパスワードを入れてください。"); return; }
+  if(loadAllProfiles()[name]){ profMsg("その名前はこの端末に既にあります。ログインしてください。"); return; }
+  const salt=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("");
+  profile={name,salt,hash:await hashPw(pw,salt),stats:newStats()};
+  saveProfile(); profMsg(`「${name}」を作成しました。`); refreshProfUI();
+}
+async function loginProfile(){
+  const name=cleanName(), p=loadAllProfiles()[name];
+  if(!p){ profMsg("その名前のプロフィールはこの端末にありません。別の端末のデータは「引き継ぎコード」で読み込めます。"); return; }
+  if(await hashPw($("pfPass").value,p.salt)!==p.hash){ profMsg("パスワードが違います。"); return; }
+  profile=normProfile(p); saveProfile(); profMsg(`「${name}」でログインしました。`); refreshProfUI();
+}
+function logoutProfile(){ profile=null; try{ localStorage.removeItem(LAST_KEY); }catch(e){} profMsg("ログアウトしました。"); refreshProfUI(); }
+function exportCode(){
+  if(!profile){ profMsg("先にログインしてください。"); return; }
+  saveProfile();
+  $("codeBox").value="OL51:"+btoa(unescape(encodeURIComponent(JSON.stringify(profile))));
+  $("codeBox").select(); profMsg("コードを発行しました。コピーして別の端末で読み込んでください。");
+}
+function copyCode(){
+  const t=$("codeBox").value; if(!t) return;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>profMsg("コピーしました。"),()=>{ $("codeBox").select(); profMsg("選択しました。長押し／Ctrl+Cでコピーしてください。"); });
+}
+function importCode(){
+  const t=$("codeBox").value.trim();
+  try{
+    if(!t.startsWith("OL51:")) throw 0;
+    const p=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));
+    if(typeof p.name!=="string"||!p.name||!p.salt||!p.hash||!p.stats||typeof p.stats.synth!=="object") throw 0;
+    const base=newStats(), st=p.stats;
+    Object.keys(base).forEach(k=>{ if(k==="synth"||k==="beat") return; base[k]=(k==="rating"||k==="ratingMax")&&st[k]===undefined?1000:Math.max(0,Number(st[k])||0); });
+    if(st.beat&&typeof st.beat==="object") Object.keys(CPU_RATING).forEach(k=>{ base.beat[k]=Math.max(0,Number(st.beat[k])||0); });
+    Object.keys(st.synth).forEach(k=>{ if(COMPOUNDS.some(c=>c.id===k)) base.synth[k]=Math.max(0,Number(st.synth[k])||0); });
+    const local=loadAllProfiles()[p.name];
+    if(local&&(local.updated||0)>(p.updated||0)){ profMsg("この端末の記録のほうが新しいため、読み込みませんでした。"); return; }
+    profile={name:String(p.name).slice(0,12),salt:String(p.salt),hash:String(p.hash),stats:base,updated:p.updated||0};
+    saveProfile(); profMsg(`「${profile.name}」を読み込みました。`); refreshProfUI();
+  }catch(e){ profMsg("コードが正しくありません。"); }
+}
+function restoreLast(){
+  try{ const n=localStorage.getItem(LAST_KEY), p=n&&loadAllProfiles()[n]; if(p) profile=normProfile(p); }catch(e){}
+  refreshProfUI();
+}
+function showHome(){ clearFx(); toggleRecipeModal(false); $("home").style.display="flex"; }
+let researchMode=false;
+function startGame(level,research=false){ difficulty=level; researchMode=research; initGame(); $("home").style.display="none"; window.scrollTo(0,0); }
+let game=null, uidCounter=1, currentRecipeFilter="ALL";
+const $ = id => document.getElementById(id);
+const nextUid = () => "c_" + (uidCounter++);
+
+function weightedPick(list, weightMap){
+  const weights=list.map(i=>weightMap[i.id]||1.0);
+  let r=Math.random()*weights.reduce((a,b)=>a+b,0);
+  for(let i=0;i<list.length;i++){ r-=weights[i]; if(r<=0) return list[i]; }
+  return list[list.length-1];
+}
+function createMainCard(o, synthesized=false){
+  return {uid:nextUid(),category:"main",id:o.id,name:o.name,formula:o.formula,kind:o.kind,lv:o.lv||null,rank:o.rank||null,counterDmg:o.counterDmg||0,emoji:o.emoji,cls:o.cls||0,synthesized,acted:false};
+}
+function createSubCard(o){ return {uid:nextUid(),category:"sub",id:o.id,name:o.name,formula:o.formula,emoji:o.emoji}; }
+// ドロー不可（合成しても手札には引けない）：完全燃焼・糖類（グリコールアルデヒドは除く）・糖の誘導体
+const NO_DRAW=new Set(["combustion","sorbitol","gluconicacid","nitrocellulose","acetylcellulose","alpha_glucose","beta_glucose","fructose","galactose","maltose","cellobiose","trehalose","sucrose","lactose","starch","glycogen","cellulose"]);
+const MAIN_POOL=["benzene","ethylene","propene","acetylene","methanol","methane","ethane","propane"];
+const isBaseDraw = c => MAIN_POOL.includes(c.id);
+function drawOneMain(unlocked=[],exclude=[]){
+  let pool=COMPOUNDS.filter(c=>isBaseDraw(c)||unlocked.includes(c.id));
+  const fresh=pool.filter(c=>!exclude.includes(c.id));
+  if(fresh.length) pool=fresh;
+  const weights={...MAIN_WEIGHTS};
+  pool.forEach(c=>{ if(!isBaseDraw(c)) weights[c.id]=UNLOCKED_WEIGHT; });
+  return createMainCard(weightedPick(pool,weights),false);
+}
+function drawUnlockedMain(){
+  const id=game.unlocked[Math.floor(Math.random()*game.unlocked.length)];
+  const card=createMainCard(COMPOUNDS.find(c=>c.id===id),false);
+  card.fromUnlocked=true;
+  return card;
+}
+function drawForHand(){
+  if(game.unlocked.length&&!game.mainHand.some(c=>c.fromUnlocked)) return drawUnlockedMain();
+  return drawOneMain(game.unlocked);
+}
+function drawOneSub(exclude=[]){
+  let pool=REAGENTS.filter(r=>!game.myReagents.includes(r.id));
+  const fresh=pool.filter(r=>!exclude.includes(r.id));
+  if(fresh.length) pool=fresh;
+  return createSubCard(weightedPick(pool,SUB_WEIGHTS));
+}
+const myReagents=[];
+function createFixedCard(id){ return {...createSubCard(REAGENTS.find(r=>r.id===id)),fixed:true}; }
+function refillSub(){
+  let n=0;
+  game.myReagents.forEach(id=>{
+    if(!game.subHand.some(c=>c.fixed&&c.id===id)&&game.subHand.length<RETREAT_SUB_CAP){ game.subHand.push(createFixedCard(id)); n++; }
+  });
+  while(game.subHand.length<DRAW_SUB_TARGET){ game.subHand.push(drawOneSub()); n++; }
+  return n;
+}
+function renderMyReagents(){
+  $("myCount").textContent=`${myReagents.length} / 2`;
+  $("myList").innerHTML="";
+  REAGENTS.forEach(r=>{
+    const b=document.createElement("button"), on=myReagents.includes(r.id);
+    b.type="button"; b.textContent=`${r.emoji} ${r.name}`;
+    b.className=on?"on":""; b.setAttribute("aria-pressed",on);
+    b.disabled=!on&&myReagents.length>=2;
+    b.onclick=()=>{ on?myReagents.splice(myReagents.indexOf(r.id),1):myReagents.push(r.id); renderMyReagents(); };
+    $("myList").appendChild(b);
+  });
+}
+const getDamageByLevel = lv => lv*5;
+function getPolymerEffectText(rank,counterDmg){ return `無効:${rank===1?"Lv.1":`Lv.1-${rank}`} / 反撃:${counterDmg}DMG`; }
+
+function initGame(){
+  game={research:researchMode,playerHP:100,cpuHP:researchMode?1e6:100,turn:1,over:false,mode:"normal",usedExchange:false,usedAttack:false,usedSynth:false,unlocked:[],playerField:[],mainHand:[],subHand:[],selectedFieldUids:[],selectedExchangeUids:[],cpuField:[],cpuHand:[],myReagents:[...myReagents]};
+  game.seenCpu=game.cpuHP;
+  $("gameOverBox").style.display="none";
+  $("logBox").innerHTML="";
+  notifyAttack("",null);
+  clearFx();
+  $("statusBanner").classList.remove("shield-flash");
+  ["benzene","ethylene","propene","acetylene","methanol"].forEach(id=>game.mainHand.push(createMainCard(COMPOUNDS.find(c=>c.id===id))));
+  const alkanes=["methane","ethane","propane"];
+  const alkane=alkanes[Math.floor(Math.random()*alkanes.length)];
+  game.mainHand.push(createMainCard(COMPOUNDS.find(c=>c.id===alkane)));
+  refillSub();
+  for(let i=0;i<4;i++) game.cpuHand.push(drawOneMain());
+  addLog(`ORGANIC LAB ver.5.1 開始（CPU：${CPU_LEVELS[difficulty].label}）！加熱(HEAT)や重合(POLYMERIZATION)を駆使し、反撃シールドを持つ高分子を展開しよう！`,"sys");
+  renderAll();
+}
+function addLog(text,type=""){
+  const div=document.createElement("div");
+  div.className="log-entry "+type;
+  div.textContent=`[Turn ${game?game.turn:1}] ${text}`;
+  $("logBox").prepend(div);
+}
+function triggerShieldBannerFlash(msg){
+  const banner=$("statusBanner");
+  banner.classList.remove("shield-flash");
+  void banner.offsetWidth;
+  banner.classList.add("shield-flash");
+  $("statusGuide").textContent=msg;
+}
+
+function getEntityDisplay(id){
+  const c=NAOH_MODES.find(x=>x.id===id)||COMPOUNDS.find(x=>x.id===id)||REAGENTS.find(x=>x.id===id);
+  return c?`${c.name}(${c.formula})`:id;
+}
+function recipeGroup(rec){
+  const outs=rec.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean);
+  if(!outs.length) return {key:"z",order:1e6,label:"生成物なし（HP回復のみ）"};
+  const mol=outs.filter(o=>o.kind!=="polymer");
+  if(mol.length){ const lv=Math.max(...mol.map(o=>o.lv)); return {key:"m"+lv,order:lv,label:`Lv.${lv}の化合物（${getDamageByLevel(lv)}ダメージ）`}; }
+  const rk=Math.max(...outs.map(o=>o.rank));
+  return {key:"p"+rk,order:1000+rk,label:`🛡️ 高分子 RANK ${rk}（反撃${(outs[0].counterDmg||0)}）`};
+}
+function renderRecipeTable(){
+  const tbody=$("recipeTableBody");
+  tbody.innerHTML="";
+  const query=($("recipeSearchInput")?.value||"").trim().toLowerCase();
+  const lvColors={1:"var(--lv1-color)",2:"var(--lv2-color)",3:"var(--lv3-color)",4:"var(--lv4-color)",5:"var(--lv5-color)",6:"#f0abfc",8:"#ffd166",9:"#ffd166",10:"#ffd166"};
+  const catLabels={ALIPHATIC:"鎖式",AROMATIC:"芳香族",POLYMER:"🛡️高分子"};
+  const sel=$("recipeLevelFilter");
+  const groups=new Map();
+  RECIPES.forEach(r=>{ const g=recipeGroup(r); groups.set(g.key,g); });
+  const keep=sel.value||"ALL";
+  sel.innerHTML='<option value="ALL">すべてのレベル</option>'+[...groups.values()].sort((x,y)=>x.order-y.order).map(g=>`<option value="${g.key}">${g.label}</option>`).join("");
+  sel.value=groups.has(keep)?keep:"ALL";
+  const rows=[];
+  RECIPES.forEach(rec=>{
+    if(currentRecipeFilter!=="ALL"&&rec.cat!==currentRecipeFilter) return;
+    const g=recipeGroup(rec);
+    if(sel.value!=="ALL"&&g.key!==sel.value) return;
+    const outObjs=rec.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean);
+    const inStr=rec.in.map(getEntityDisplay).join(" ＋ ");
+    if(query){
+      const hay=`${rec.label} ${inStr} ${outObjs.map(o=>o.name).join(" ")}`.toLowerCase();
+      if(!hay.includes(query)) return;
+    }
+    const outStr=outObjs.map(o=>o.kind==="polymer"
+      ? `<span style="color:var(--poly-gold);font-weight:bold;">🛡️ ${o.name} [RANK ${o.rank} | ${getPolymerEffectText(o.rank,o.counterDmg)}]</span>`
+      : `<span style="color:${lvColors[o.lv]||"#ffd166"};font-weight:bold;">${o.name} [Lv.${o.lv} / ${getDamageByLevel(o.lv)}DMG${o.kind==="amino"?` / アミノ酸CLASS ${o.cls}`:""}]</span>`).concat(rec.heal?[`✨${rec.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
+    rows.push({g,html:`<td style="white-space:nowrap;color:#93c5fd;">${catLabels[rec.cat]||rec.cat}</td><td>${rec.label}</td><td style="color:#dbeafe;">${inStr}</td><td>${outStr}</td>`});
+  });
+  rows.sort((x,y)=>x.g.order-y.g.order);
+  let last=null;
+  rows.forEach(r=>{
+    if(r.g.key!==last){
+      last=r.g.key;
+      const n=rows.filter(x=>x.g.key===last).length;
+      const h=document.createElement("tr"); h.className="lv-head";
+      h.innerHTML=`<td colspan="4">${r.g.label}　<small>${n}件</small></td>`;
+      tbody.appendChild(h);
+    }
+    const tr=document.createElement("tr"); tr.innerHTML=r.html; tbody.appendChild(tr);
+  });
+  if(!rows.length) tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:#647ba1">該当するレシピがありません</td></tr>';
+}
+function toggleRecipeModal(open){
+  if(open) renderRecipeTable();
+  $("recipeModal").classList.toggle("open",open);
+}
+function filterRecipes(cat,btnEl){
+  currentRecipeFilter=cat;
+  document.querySelectorAll(".recipe-tabs button").forEach(b=>b.classList.remove("active"));
+  if(btnEl) btnEl.classList.add("active");
+  renderRecipeTable();
+}
+
+function arraysMatchSorted(a,b){
+  if(a.length!==b.length) return false;
+  const sa=[...a].sort(), sb=[...b].sort();
+  return sa.every((v,i)=>v===sb[i]);
+}
+function getSelectedFieldCards(){ return game.selectedFieldUids.map(uid=>game.playerField.find(c=>c.uid===uid)).filter(Boolean); }
+function findMatchingRecipe(){
+  const found=matchingRecipes();
+  return found.find(r=>r.out[0]===game.productChoice)||found[0]||null;
+}
+function matchingRecipes(){
+  const sel=getSelectedFieldCards();
+  if(sel.length<2||sel.length>4) return [];
+  const ids=sel.map(c=>c.mode||c.id);
+  return RECIPES.filter(r=>arraysMatchSorted(ids,r.in));
+}
+
+let fxQueue=[], fxTimer=null;
+function playNextFx(){
+  const el=$("fx"), next=fxQueue.shift();
+  el.className=""; el.textContent="";
+  if(!next){ fxTimer=null; return; }
+  const span=document.createElement("span");
+  span.textContent=next[1];
+  el.className=next[0]; el.appendChild(span);
+  if(next[0].includes("heavy")){ document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); }
+  fxTimer=setTimeout(playNextFx,next[0].includes("heavy")?1100:600);
+}
+let heavyAttack=false;
+function showFx(type,text){ if(heavyAttack&&(type==="damage"||type==="counter")) type+=" heavy"; fxQueue.push([type,text]); if(!fxTimer) playNextFx(); }
+function clearFx(){ clearTimeout(fxTimer); fxQueue=[]; playNextFx(); }
+function notifyAttack(who,a){
+  const n=$("attackNotice");
+  n.textContent=a?`⚔️ [Turn ${game.turn}] ${who}の攻撃：${a.name} (${a.formula}) Lv.${a.lv}${a.supName?` ＋${a.supName}の支援（有効Lv.${a.effLv}）`:""}`:"";
+  n.style.display=a?"block":"none";
+  heavyAttack=!!a&&a.lv>=5;
+  if(a) showFx(heavyAttack?"attack heavy":"attack",heavyAttack?`💥 ${who}の大技！ ${a.name}（Lv.${a.lv}）`:`⚔️ ${who}の攻撃！ ${a.name}`);
+}
+function resolveAttackWithPolymerDefense(attacker,defenderField,attackerOwner,attackerField=[]){
+  const blocking=defenderField.filter(c=>c.kind==="polymer"&&canBlock(c,attacker)).sort((a,b)=>a.rank-b.rank);
+  if(blocking.length===0){
+    if(isPiercing(attacker)&&defenderField.some(c=>c.kind==="polymer")) addLog(`🔥 ${attacker.name}は高分子の防御を貫通した！`,"dmg");
+    return {blocked:false,shield:null};
+  }
+  const shield=blocking[0];
+  const idx=defenderField.findIndex(c=>c.uid===shield.uid);
+  if(idx!==-1) defenderField.splice(idx,1);
+  const cDmg=shield.counterDmg||0;
+  const backers=cDmg>0?attackerField.filter(c=>c.kind==="polymer"&&c.rank>shield.rank).sort((a,b)=>a.rank-b.rank):[];
+  const cb=backers[0]||null;
+  let diff=0;
+  if(cb){
+    const k=attackerField.findIndex(c=>c.uid===cb.uid);
+    if(k!==-1) attackerField.splice(k,1);
+    diff=Math.max(0,(cb.counterDmg||0)-cDmg);
+    if(attackerOwner==="PLAYER") game.cpuHP=Math.max(0,game.cpuHP-diff);
+    else game.playerHP=Math.max(0,game.playerHP-diff);
+  } else if(cDmg>0){
+    if(attackerOwner==="PLAYER") game.playerHP=Math.max(0,game.playerHP-cDmg);
+    else game.cpuHP=Math.max(0,game.cpuHP-cDmg);
+  }
+  const counterText=cb
+    ? `しかし ${cb.name} (RANK ${cb.rank}) がカウンター返し！ 反撃を打ち消し、差分 ${diff} ダメージを ${attackerOwner==="PLAYER"?"CPU":"あなた"} に与えた！`
+    : cDmg>0
+    ? `さらにカウンター反撃で ${attackerOwner==="PLAYER"?"あなた":(net.active?"相手":"CPU")} に ${cDmg} ダメージ！`
+    : "（カウンター反撃: 0 DMG）";
+  const msg=`🛡️ ${shield.name} (RANK ${shield.rank}) が ${attacker.name} (Lv.${attacker.lv}) の攻撃を無効化して消費！ ${counterText}`;
+  addLog(msg,"shield");
+  showFx("counter",cDmg>0?`🛡️ カウンター！ ${shield.name}`:`🛡️ ブロック！ ${shield.name}`);
+  if(cb){
+    showFx("counter",`↩️ カウンター返し！ ${cb.name}`);
+    if(diff>0) showFx("damage",`${attackerOwner==="PLAYER"?"CPU":"あなた"}に -${diff}`);
+  } else if(cDmg>0) showFx("damage",`${attackerOwner==="PLAYER"?"あなた":"CPU"}に -${cDmg}`);
+  triggerShieldBannerFlash(msg);
+  checkVictoryState();
+  return {blocked:true,shield,cb};
+}
+
+function removePolymers(field,owner){
+  const gone=field.filter(c=>c.kind==="polymer");
+  if(gone.length) addLog(`${owner}の高分子 ${gone.map(c=>c.name).join("・")} は攻撃を受けて消滅した。`,"sys");
+  return field.filter(c=>c.kind!=="polymer");
+}
+function onDeployFromHand(category,uid){
+  if(game.over) return;
+  if(game.mode==="exchange"){ toggleSelectExchangeCard(uid); return; }
+  if(game.mode!=="normal"){ addLog("現在のモードを解除してから手札を場に出してください。","sys"); return; }
+  if(game.playerField.length>=MAX_FIELD){ addLog(`PLAYER FIELDが満杯です（最大${MAX_FIELD}枚）。`,"sys"); return; }
+  const hand=category==="main"?game.mainHand:game.subHand;
+  const idx=hand.findIndex(c=>c.uid===uid);
+  if(idx===-1) return;
+  const [card]=hand.splice(idx,1);
+  game.playerField.push(card);
+  if(card.kind==="polymer") addLog(`🛡️ 高分子シールド展開：${card.name} (RANK ${card.rank} / 反撃${card.counterDmg}DMG) を場に配置した！`,"shield");
+  else addLog(`${card.name} (${card.formula}) を場に出した。`);
+  renderAll();
+}
+function onClickPlayerFieldCard(uid){
+  if(game.over||game.mode==="exchange") return;
+  if(game.selectedFieldUids.includes(uid)){
+    game.selectedFieldUids=game.selectedFieldUids.filter(id=>id!==uid);
+  } else {
+    if(game.mode==="normal"&&game.selectedFieldUids.length>=4) game.selectedFieldUids.shift();
+    game.selectedFieldUids.push(uid);
+  }
+  renderAll();
+}
+function setNaohMode(mode){
+  getSelectedFieldCards().filter(c=>c.id==="naoh").forEach(c=>{ c.mode=mode; });
+  renderAll();
+}
+function executeSynthesize(){
+  if(game.over||game.mode!=="normal"||game.usedSynth) return;
+  const recipe=findMatchingRecipe();
+  if(!recipe) return;
+  const outs=recipe.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean);
+  if(game.playerField.length-game.selectedFieldUids.length+outs.length>MAX_FIELD){
+    addLog(`場の空きスペースが不足しています（最大${MAX_FIELD}枚）。`,"sys"); return;
+  }
+  game.usedSynth=true;
+  game.playerField=game.playerField.filter(c=>!game.selectedFieldUids.includes(c.uid));
+  game.selectedFieldUids=[];
+  const names=[];
+  outs.forEach(comp=>{
+    const n=createMainCard(comp,true);
+    game.playerField.push(n);
+    if(!NO_DRAW.has(comp.id)&&!game.unlocked.includes(comp.id)) game.unlocked.push(comp.id);
+    names.push(n.kind==="polymer"?`🛡️${n.name}[RANK ${n.rank} / 反撃${n.counterDmg}DMG]`:`${n.name}[Lv.${n.lv}]`);
+  });
+  recordSynth(outs);
+  addLog(`反応成功：${recipe.label} → ${names.join(" ＋ ")} を合成！`,"synth");
+  if(recipe.heal&&game.research){
+    addLog(`${recipe.heal}が生成してすぐに吸収・消失した。`,"synth");
+  } else if(recipe.heal){
+    const gain=Math.min(HEAL,100-game.playerHP);
+    game.playerHP+=gain;
+    addLog(`${recipe.heal}が生成してすぐに吸収・消失：HP +${gain}`,"synth");
+    showFx("counter",`✨ ${recipe.heal}！ HP +${gain}`);
+  }
+  renderAll();
+}
+function getAttackPlan(sel){
+  if(game.over||game.mode!=="normal"||game.usedAttack) return null;
+  const ok=c=>c.category==="main"&&(c.kind==="molecule"||c.kind==="amino")&&!c.acted;
+  if(sel.length===1) return (ok(sel[0])&&sel[0].kind==="molecule")?{attacker:sel[0],support:null,bonus:0}:null;
+  if(sel.length===2&&sel.every(ok)){
+    const sup=sel.filter(c=>c.kind==="amino"), att=sel.filter(c=>c.kind==="molecule");
+    if(sup.length===1&&att.length===1) return {attacker:att[0],support:sup[0],bonus:sup[0].cls||0};
+  }
+  return null;
+}
+function executeAttack(){
+  const plan=getAttackPlan(getSelectedFieldCards());
+  if(!plan) return;
+  const a=plan.attacker, sup=plan.support;
+  a.effLv=a.lv+plan.bonus;
+  if(sup) a.supName=sup.name;
+  game.usedAttack=true;
+  notifyAttack("あなた",a);
+  game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
+  game.selectedFieldUids=[];
+  const blocked=resolveAttackWithPolymerDefense(a,game.cpuField,"PLAYER",game.playerField).blocked;
+  game.cpuField=removePolymers(game.cpuField,"CPU");
+  if(!blocked){
+    const dmg=getDamageByLevel(a.lv);
+    game.cpuHP=Math.max(0,game.cpuHP-dmg);
+    showFx("damage",`CPUに -${dmg}`);
+    addLog(`攻撃：${a.name} (Lv.${a.lv}) でCPUに ${dmg} ダメージ！`,"dmg");
+    checkVictoryState();
+  }
+  renderAll();
+}
+function toggleRetreatMode(){
+  if(game.over) return;
+  if(game.mode==="retreat"){ game.mode="normal"; game.selectedFieldUids=[]; }
+  else { game.mode="retreat"; game.selectedFieldUids=[]; game.selectedExchangeUids=[]; }
+  renderAll();
+}
+function confirmRetreat(){
+  if(game.over||game.mode!=="retreat") return;
+  const sel=getSelectedFieldCards();
+  if(sel.length===0) return;
+  if(game.mainHand.length+sel.filter(c=>c.category==="main").length>RETREAT_MAIN_CAP){
+    addLog(`メイン手札の退却上限（最大${RETREAT_MAIN_CAP}枚）を超えるため回収できません。`,"sys"); return;
+  }
+  if(game.subHand.length+sel.filter(c=>c.category==="sub").length>RETREAT_SUB_CAP){
+    addLog(`サブ手札の退却上限（最大${RETREAT_SUB_CAP}枚）を超えるため回収できません。`,"sys"); return;
+  }
+  const names=[];
+  sel.forEach(card=>{
+    game.playerField=game.playerField.filter(c=>c.uid!==card.uid);
+    (card.category==="main"?game.mainHand:game.subHand).push(card);
+    names.push(card.name);
+  });
+  game.selectedFieldUids=[];
+  game.mode="normal";
+  addLog(`研究・退却：${names.join("・")} を手札に回収しました！`,"sys");
+  renderAll();
+}
+function toggleExchangeMode(){
+  if(game.over||game.usedExchange) return;
+  if(game.mode==="exchange"){ game.mode="normal"; game.selectedExchangeUids=[]; }
+  else { game.mode="exchange"; game.selectedFieldUids=[]; game.selectedExchangeUids=[]; }
+  renderAll();
+}
+function toggleSelectExchangeCard(uid){
+  if(game.subHand.some(c=>c.uid===uid&&c.fixed)){ addLog("マイ試薬は固定枠のため交換できません。","sys"); return; }
+  if(game.selectedExchangeUids.includes(uid)) game.selectedExchangeUids=game.selectedExchangeUids.filter(id=>id!==uid);
+  else if(game.selectedExchangeUids.length<EXCHANGE_LIMIT) game.selectedExchangeUids.push(uid);
+  else addLog(`手札交換は1ターンに${EXCHANGE_LIMIT}枚までです。`,"sys");
+  renderAll();
+}
+function confirmExchange(){
+  if(game.over||game.mode!=="exchange"||game.usedExchange) return;
+  if(game.selectedExchangeUids.length===0) return;
+  if(game.research){ openExchangePicker(); return; }
+  let m=0,s=0;
+  const heldMain=game.mainHand.map(c=>c.id), heldSub=game.subHand.map(c=>c.id);
+  game.mainHand=game.mainHand.map(c=>{ if(game.selectedExchangeUids.includes(c.uid)){ m++; const n=c.fromUnlocked?drawUnlockedMain():drawOneMain(game.unlocked,heldMain); heldMain.push(n.id); return n; } return c; });
+  game.subHand=game.subHand.map(c=>{ if(game.selectedExchangeUids.includes(c.uid)){ s++; const n=drawOneSub(heldSub); heldSub.push(n.id); return n; } return c; });
+  game.usedExchange=true;
+  game.selectedExchangeUids=[];
+  game.mode="normal";
+  addLog(`手札交換完了：メイン ${m}枚、サブ ${s}枚を引き直しました。`,"sys");
+  renderAll();
+}
+
+function openExchangePicker(){
+  const targets=[...game.mainHand,...game.subHand].filter(c=>game.selectedExchangeUids.includes(c.uid));
+  if(!targets.length) return;
+  game.pick={targets,i:0,chosen:[]};
+  $("pickSearch").value="";
+  renderPicker();
+  $("pickModal").classList.add("open");
+}
+function renderPicker(){
+  const pk=game.pick, t=pk.targets[pk.i], isMain=t.category==="main";
+  $("pickTitle").textContent=`交換後のカードを選択（${pk.i+1}/${pk.targets.length}）：${t.name} → ？${t.category==="main"?"　※ドロー可能なカードのみ":""}`;
+  const q=$("pickSearch").value.trim().toLowerCase();
+  let list;
+  if(isMain){
+    const key=c=>c.kind==="polymer"?1000+c.rank:c.lv;
+    list=COMPOUNDS.filter(c=>isBaseDraw(c)||game.unlocked.includes(c.id)).sort((a,b)=>key(a)-key(b));
+  } else list=REAGENTS.slice();
+  const g=$("pickGrid"); g.innerHTML="";
+  list.forEach(o=>{
+    const tag=!isMain?"":o.kind==="polymer"?`RANK ${o.rank}`:o.kind==="amino"?`Lv.${o.lv}・AMINO`:`Lv.${o.lv}`;
+    if(q&&!`${o.name} ${o.formula} ${tag}`.toLowerCase().includes(q)) return;
+    const b=document.createElement("button"); b.type="button"; b.className="btn-sm pick-btn";
+    b.textContent=`${o.emoji} ${o.name}${tag?`［${tag}］`:""}`;
+    b.onclick=()=>{ pk.chosen.push(o); pk.i++; if(pk.i>=pk.targets.length) applyPicker(); else { $("pickSearch").value=""; renderPicker(); } };
+    g.appendChild(b);
+  });
+  if(!g.children.length) g.innerHTML='<div style="color:#647ba1">該当なし</div>';
+}
+function applyPicker(){
+  const pk=game.pick, map=new Map();
+  pk.targets.forEach((t,i)=>map.set(t.uid,pk.chosen[i]));
+  game.mainHand=game.mainHand.map(c=>map.has(c.uid)?createMainCard(map.get(c.uid),false):c);
+  game.subHand=game.subHand.map(c=>map.has(c.uid)?createSubCard(map.get(c.uid)):c);
+  addLog(`手札交換（研究モード）：${pk.targets.map((t,i)=>`${t.name}→${pk.chosen[i].name}`).join("、")}`,"sys");
+  game.pick=null; game.usedExchange=true; game.selectedExchangeUids=[]; game.mode="normal";
+  $("pickModal").classList.remove("open");
+  renderAll();
+}
+function closePicker(){ game.pick=null; $("pickModal").classList.remove("open"); }
+function endTurn(){
+  if(game.over) return;
+  game.mode="normal";
+  game.selectedFieldUids=[];
+  game.selectedExchangeUids=[];
+  runCpuTurn();
+  if(game.over){ renderAll(); return; }
+  game.turn+=1;
+  game.usedExchange=false;
+  game.usedAttack=false;
+  game.usedSynth=false;
+  game.playerField.forEach(c=>{ c.acted=false; });
+  let m=0,s=0;
+  while(game.mainHand.length<DRAW_MAIN_TARGET){ game.mainHand.push(drawForHand()); m++; }
+  s=refillSub();
+  if(m>0||s>0) addLog(`ターン終了補充：メイン +${m}枚、サブ +${s}枚をドロー。`,"sys");
+  else addLog(`ターン ${game.turn} 開始（退却保持上限以上のため追加ドローなし）。`,"sys");
+  renderAll();
+}
+function runCpuTurn(){
+  while(game.cpuHand.length<4) game.cpuHand.push(drawOneMain());
+  const cpu=CPU_LEVELS[difficulty], t=game.turn+cpu.turnOffset;
+  let deployed=0;
+  while(game.cpuHand.length>0&&game.cpuField.length<MAX_FIELD&&deployed<cpu.deploy){
+    const card=game.cpuHand.shift();
+    game.cpuField.push(card);
+    addLog("CPUがカードを1枚伏せて場に出した。");
+    deployed++;
+  }
+  for(let sy=0;sy<(cpu.synths||1);sy++){
+  const mols=game.cpuField.filter(c=>c.kind==="molecule");
+  const polys=game.cpuField.filter(c=>c.kind==="polymer");
+  if(mols.length>=1){
+    const lv1s=mols.filter(c=>c.lv===1), lv2s=mols.filter(c=>c.lv===2), lv3s=mols.filter(c=>c.lv===3), lv4s=mols.filter(c=>c.lv===4);
+    const synth=(used,lv,msg,type)=>{
+      const x=pickMoleculeByLv(lv,cpu.smart?cpu.pierce:0);
+      if(!x) return;
+      used.forEach(u=>removeOneByLv(game.cpuField,u));
+      game.cpuField.push(createMainCard(x,true));
+      addLog(`${msg} 生成物は不明。`,type);
+    };
+    const bestRank=polys.reduce((m,c)=>Math.max(m,c.rank),0);
+    const planned=cpu.assist&&cpuPlanStep(cpu,lv1s.length);
+    const routeNeeded=!planned&&!cpu.assist&&cpu.smart&&lv1s.length>=1&&(game.cpuRoute>0||bestRank===0);
+    if(planned){
+      addLog("CPUが合成を実行！ 生成物は不明。","sys");
+    } else if(routeNeeded){
+      // 最短経路：ランクRの高分子は合成R回で到達する。Dr.Kは毎ターン1手ずつ高分子ルートを進める
+      if(!game.cpuRoute){ game.cpuRoute=0; game.cpuRouteTarget=Math.min(8,4+Math.floor(game.turn/2)); }
+      removeOneByLv(game.cpuField,1);
+      game.cpuRoute++;
+      if(game.cpuRoute>=Math.ceil(game.cpuRouteTarget/2)+1){
+        const poly=pickPolymerByRank(game.cpuRouteTarget);
+        game.cpuField.push(createMainCard(poly,true));
+        game.cpuRoute=0;
+      }
+      addLog("CPUが合成を実行！ 生成物は不明。","sys");
+    } else if(!cpu.smart&&polys.length===0&&lv1s.length>=1&&Math.random()<0.38*cpu.chance){
+      removeOneByLv(game.cpuField,1);
+      let rank=1;
+      if(cpu.smart){ rank=t>=15?8:t>=13?7:t>=11?6:t>=8?5:t>=6?4:t>=4?3:2; }
+      else if(t>=8) rank=5; else if(t>=6) rank=4; else if(t>=4) rank=3; else if(t>=2) rank=2;
+      const poly=pickPolymerByRank(rank);
+      game.cpuField.push(createMainCard(poly,true));
+      addLog("CPUが合成を実行！ 生成物は不明。","sys");
+    } else if(cpu.smart&&t>=10&&mols.some(c=>c.lv===5)&&lv1s.length>=1&&Math.random()<0.45*cpu.chance){
+      synth([5,1],6,"CPUが合成を実行！","dmg");
+    } else if(t>=7&&lv4s.length>=1&&lv1s.length>=1&&Math.random()<0.5*cpu.chance){
+      synth([4,1],5,"CPUが合成を実行！","dmg");
+    } else if(t>=5&&lv3s.length>=1&&lv1s.length>=1&&Math.random()<0.55*cpu.chance){
+      synth([3,1],4,"CPUが合成を実行！","dmg");
+    } else if(t>=3&&lv2s.length>=1&&lv1s.length>=1&&Math.random()<0.6*cpu.chance){
+      synth([2,1],3,"CPUが合成を実行！","sys");
+    } else if(lv1s.length>=2&&Math.random()<0.7*cpu.chance){
+      synth([1,1],2,"CPUが合成を実行！","sys");
+    }
+  }
+  }
+  cpuAttackPhase(cpu);
+}
+// Dr.K：研究計画。手札（Lv1の素材）が常に揃っている前提で、1ターン1手ずつ実在するカードを順に完成させる
+//  ① ランク4〜6の高分子シールド → ② Lv5の攻撃カード → ③ ②をもう1枚（以後は不足分を補充）
+function cpuPlanStep(cpu,lv1s){
+  if(lv1s<1) return false;
+  const hasShield=game.cpuField.some(c=>c.kind==="polymer"&&c.rank>=4);
+  const big=game.cpuField.filter(c=>c.kind==="molecule"&&c.lv>=5).length;
+  let card=null;
+  if(!hasShield){ const x=pickPolymerByRank(4+Math.floor(Math.random()*3)); if(x&&x.rank>=4) card=x; }
+  else if(big<2){ card=pickMoleculeByLv(5,cpu.pierce); }
+  if(!card) return false;
+  removeOneByLv(game.cpuField,1);
+  game.cpuField.push(createMainCard(card,true));
+  return true;
+}
+function cpuWouldBlock(a){ return game.playerField.some(c=>c.kind==="polymer"&&canBlock(c,a)); }
+function cpuAttackOnce(a){
+  notifyAttack("CPU",a);
+  const blocked=resolveAttackWithPolymerDefense(a,game.playerField,"CPU",game.cpuField).blocked;
+  game.playerField=removePolymers(game.playerField,"プレイヤー");
+  if(!blocked){
+    const dmg=getDamageByLevel(a.lv);
+    game.playerHP=Math.max(0,game.playerHP-dmg);
+    showFx("damage",`あなたに -${dmg}`);
+    addLog(`CPUの ${a.name} (Lv.${a.lv}) が攻撃！ プレイヤーに ${dmg} ダメージ！`,"dmg");
+    checkVictoryState();
+  }
+  game.cpuField=game.cpuField.filter(c=>c.uid!==a.uid);
+}
+function cpuAttackPhase(cpu){
+  const mols=()=>game.cpuField.filter(c=>c.kind==="molecule");
+  if(!cpu.smart){
+    const attackers=mols().sort((a,b)=>difficulty==="weak"?a.lv-b.lv:b.lv-a.lv);
+    if(attackers.length&&!game.over) cpuAttackOnce(attackers[0]);
+    return;
+  }
+  // Dr.K：4ターン目から。Lv5以上は2枚そろったときだけ連撃（＝1ターンおき）。致命傷が通るときは即攻撃
+  let pool=mols();
+  if(!pool.length||game.over) return;
+  const open=pool.filter(a=>!cpuWouldBlock(a)).sort((a,b)=>b.lv-a.lv);
+  const lethal=open.some(a=>getDamageByLevel(a.lv)>=game.playerHP);
+  if(game.turn<4&&!lethal) return;
+  const big=open.filter(a=>a.lv>=5);
+  if(lethal){ cpuAttackOnce(open[0]); return; }
+  if(big.length>=2){
+    cpuAttackOnce(big[0]);
+    if(game.over) return;
+    const next=mols().filter(a=>a.lv>=5&&!cpuWouldBlock(a)).sort((a,b)=>b.lv-a.lv)[0];
+    if(next){ addLog("Dr.Kの連撃！","dmg"); cpuAttackOnce(next); }
+    return;
+  }
+  const small=open.filter(a=>a.lv<5&&a.lv>=cpu.minAtk);
+  if(!big.length&&small.length){ cpuAttackOnce(small[0]); return; }
+  if(!open.length&&Math.random()<0.6){
+    // 全て防がれるなら、最弱のカードでシールドを削る
+    cpuAttackOnce(pool.sort((a,b)=>a.lv-b.lv)[0]);
+  }
+}
+function removeOneByLv(arr,lv){
+  const idx=arr.findIndex(c=>c.kind==="molecule"&&c.lv===lv);
+  if(idx!==-1) arr.splice(idx,1);
+}
+function pickMoleculeByLv(lv,pierceChance=0){
+  let pool=COMPOUNDS.filter(c=>c.kind==="molecule"&&c.lv===lv&&!isPiercing(c));
+  const pierce=COMPOUNDS.filter(c=>c.kind==="molecule"&&c.lv===lv&&isPiercing(c));
+  if(pierce.length&&Math.random()<pierceChance) pool=pierce;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function pickPolymerByRank(rank){
+  for(let r=rank;r>=1;r--){
+    const pool=COMPOUNDS.filter(c=>c.kind==="polymer"&&c.rank===r);
+    if(pool.length) return pool[Math.floor(Math.random()*pool.length)];
+  }
+}
+function finishResearch(){
+  if(!game.research||game.over) return;
+  const dealt=Math.max(0,1e6-game.cpuHP);
+  let best=0;
+  try{ best=Number(localStorage.getItem("organiclab51-best"))||0; if(dealt>best){ localStorage.setItem("organiclab51-best",String(dealt)); } }catch(e){}
+  const rec=dealt>best?"（自己ベスト更新！）":(best?`（自己ベスト ${best} pt）`:"");
+  game.over=true;
+  $("gameOverTitle").textContent="RESEARCH COMPLETE — 研究終了";
+  $("gameOverMsg").textContent=`Turn ${game.turn} までに与えたダメージ累計：${dealt} pt ${rec}`;
+  $("gameOverBox").style.display="block";
+  addLog(`研究終了：与ダメージ累計 ${dealt} pt`,"win");
+  renderAll();
+  recordResearch(dealt);
+}
+function checkVictoryState(){
+  if(game.over||game.research) return;
+  const box=$("gameOverBox"), title=$("gameOverTitle"), msg=$("gameOverMsg");
+  if(game.playerHP<=0){
+    game.over=true;
+    title.textContent="DEFEAT — 研究敗北";
+    msg.textContent=`Turn ${game.turn} でHPが0になりました。高分子カウンターシールドを活用して再挑戦しよう！`;
+    box.style.display="block";
+    addLog("敗北……CPUラボに制圧された。","dmg");
+    recordResult(false);
+  } else if(game.cpuHP<=0){
+    game.over=true;
+    title.textContent="VICTORY — CPU撃破！";
+    msg.textContent=`Turn ${game.turn} でCPUのHPを0にしました！有機合成＆高分子カウンター防衛の完全勝利です！`;
+    box.style.display="block";
+    addLog("勝利！ CPUラボを完全制圧した！","win");
+    recordResult(true);
+  }
+}
+
+function showStructure(card){
+  const key=card.mode||card.id;
+  const base=(COMPOUNDS.find(c=>c.id===card.id)||REAGENTS.find(r=>r.id===card.id)||NAOH_MODES.find(r=>r.id===key)||{});
+  const info=card.category==="main"
+    ? (base.kind==="polymer"?`RANK ${base.rank} ／ 反撃 ${base.counterDmg}DMG（高分子）`
+      :base.kind==="amino"?`アミノ酸 Lv.${base.lv} ／ CLASS ${base.cls}（化合物と一緒に攻撃に出すと、ダメージはそのままで有効Lvが+${base.cls}。単独では攻撃不可）`
+      :`Lv.${base.lv} ／ ${getDamageByLevel(base.lv)}DMG${isPiercing(base)?" ／ 防御貫通":""}`)
+    : "試薬・サブカード";
+  $("structTitle").textContent=`${card.emoji} ${card.name}`;
+  $("structFormula").textContent=card.formula;
+  $("structBody").textContent=(STRUCT[key]||"（構造式のデータなし）").replace(/\\n/g,"\n");
+  $("structInfo").textContent=info;
+  $("structModal").classList.add("open");
+}
+function attachLongPress(el,card){
+  let t=null,sx=0,sy=0;
+  const cancel=()=>{ clearTimeout(t); t=null; };
+  el.addEventListener("pointerdown",e=>{ sx=e.clientX; sy=e.clientY; cancel(); t=setTimeout(()=>{ t=null; el.dataset.lp="1"; showStructure(card); },500); });
+  el.addEventListener("pointermove",e=>{ if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>10) cancel(); });
+  ["pointerup","pointerleave","pointercancel"].forEach(n=>el.addEventListener(n,cancel));
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+  el.addEventListener("click",e=>{ if(el.dataset.lp){ delete el.dataset.lp; e.stopImmediatePropagation(); e.preventDefault(); } },true);
+}
+function buildCardElement(card,options={}){
+  const {isSelected=false,selectionClass="selected",isCpu=false,onClick=null}=options;
+  const el=document.createElement("div");
+  if(isCpu){
+    el.className="card cpu-card";
+    el.innerHTML=`<div class="emoji">❓</div><div class="name">伏せカード</div><div></div>`;
+    return el;
+  }
+  let kindClass="sub-card";
+  if(card.category==="main") kindClass=card.kind==="polymer"?`polymer-card rank-${card.rank}`:card.kind==="amino"?`amino-card lv-${card.lv}`:`lv-${card.lv}`;
+  el.className=`card ${kindClass} ${card.acted?"acted":""} ${isSelected?selectionClass:""} ${isCpu?"cpu-card":""}`.trim();
+  const mode=card.mode&&NAOH_MODES.find(m=>m.id===card.mode);
+  if(mode) card={...card,name:mode.name,formula:mode.formula,emoji:mode.emoji};
+  if(card.fixed) card={...card,name:"📌"+card.name};
+  const body=`<div class="emoji">${card.emoji}</div><div class="name">${card.name}</div><div class="formula">${card.formula}</div>`;
+  if(card.category==="main"&&card.kind==="polymer"){
+    el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">RANK ${card.rank}</span><span class="poly-tag">POLYMER</span></div>${body}<div class="polymer-effect-text">${getPolymerEffectText(card.rank,card.counterDmg)}</div>`;
+  } else if(card.category==="main"&&card.kind==="amino"){
+    el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">Lv.${card.lv}</span><span class="amino-tag">AMINO</span></div>${body}<div class="polymer-effect-text amino-text">CLASS ${card.cls}：攻撃支援 有効Lv+${card.cls}</div>`;
+  } else if(card.category==="main"){
+    const tag=card.acted?`<div class="card-tag tag-acted">DONE</div>`:card.synthesized?`<div class="card-tag tag-synth">SYNTHESIZED</div>`:"";
+    el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">Lv.${card.lv}</span><span class="dmg-badge">${getDamageByLevel(card.lv)} DMG</span></div>${body}${tag}`;
+  } else {
+    el.innerHTML=`<div class="card-top-meta"><span class="lv-badge">REAGENT</span><span class="dmg-badge" style="color:#64748b;">SUB</span></div>${body}`;
+  }
+  if(onClick&&!isCpu) el.onclick=onClick;
+  attachLongPress(el,card);
+  return el;
+}
+function fillGrid(gridId,cards,emptyText,optionsFor){
+  const grid=$(gridId);
+  grid.innerHTML="";
+  if(cards.length===0) grid.innerHTML=`<div class="empty-slot">${emptyText}</div>`;
+  else cards.forEach(c=>grid.appendChild(buildCardElement(c,optionsFor(c))));
+}
+function renderAll(){
+  trackDamage();
+  if(game.research){
+    game.playerHP=100;
+    const dealt=Math.max(0,1e6-game.cpuHP);
+    $("dealtText").textContent=dealt;
+    document.querySelectorAll(".hpwrap,#playerHpTrack,#cpuHpTrack").forEach(e=>e.style.display="none");
+    $("dealtLine").style.display=""; $("noHpLine").style.display="";
+    $("btnFinishResearch").style.display=game.over?"none":"";
+  } else {
+    document.querySelectorAll(".hpwrap,#playerHpTrack,#cpuHpTrack").forEach(e=>e.style.display="");
+    $("dealtLine").style.display="none"; $("noHpLine").style.display="none";
+    $("btnFinishResearch").style.display="none";
+  }
+  $("playerHpText").textContent=game.playerHP;
+  $("cpuHpText").textContent=game.cpuHP;
+  $("playerHpBar").style.width=`${game.playerHP}%`;
+  $("cpuHpBar").style.width=`${game.cpuHP}%`;
+  $("turnText").textContent=game.turn;
+  $("cpuFieldCount").textContent=`${game.cpuField.length} / ${MAX_FIELD}`;
+  fillGrid("cpuFieldGrid",game.cpuField,"CPUの場に化合物はありません",()=>({isCpu:true}));
+  $("playerFieldCount").textContent=`${game.playerField.length} / ${MAX_FIELD}`;
+  fillGrid("playerFieldGrid",game.playerField,`手札のカードをクリックして場に出してください（最大${MAX_FIELD}枚）`,c=>({
+    isSelected:game.selectedFieldUids.includes(c.uid),
+    selectionClass:game.mode==="retreat"?"retreat-selected":"selected",
+    onClick:()=>onClickPlayerFieldCard(c.uid)
+  }));
+  const handOpts=category=>c=>({
+    isSelected:game.mode==="exchange"&&game.selectedExchangeUids.includes(c.uid),
+    selectionClass:"exchange-selected",
+    onClick:()=>onDeployFromHand(category,c.uid)
+  });
+  $("mainHandCount").textContent=`${game.mainHand.length} / ${DRAW_MAIN_TARGET} (退却上限 ${RETREAT_MAIN_CAP})`;
+  fillGrid("mainHandGrid",game.mainHand,`メイン手札なし（ターン終了時に${DRAW_MAIN_TARGET}枚まで補充）`,handOpts("main"));
+  $("subHandCount").textContent=`${game.subHand.length} / ${DRAW_SUB_TARGET} (退却上限 ${RETREAT_SUB_CAP})`;
+  fillGrid("subHandGrid",game.subHand,`サブ手札なし（ターン終了時に${DRAW_SUB_TARGET}枚まで補充）`,handOpts("sub"));
+  updateControlsUI();
+}
+function updateControlsUI(){
+  const guide=$("statusGuide"), preview=$("recipeMatchPreview");
+  $("btnRetreatMode").classList.toggle("active",game.mode==="retreat");
+  $("btnExchangeMode").classList.toggle("active",game.mode==="exchange");
+  $("btnConfirmRetreat").style.display=game.mode==="retreat"?"inline-flex":"none";
+  $("btnConfirmExchange").style.display=game.mode==="exchange"?"inline-flex":"none";
+  const sel=getSelectedFieldCards();
+  const plan=getAttackPlan(sel);
+  const naoh=game.mode==="normal"&&sel.find(c=>c.id==="naoh");
+  $("naohPicker").style.display=naoh?"flex":"none";
+  if(naoh){
+    $("naohMode").innerHTML=NAOH_MODES.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+    $("naohMode").value=naoh.mode||"naoh";
+  }
+  const matched=game.mode==="normal"?findMatchingRecipe():null;
+  const options=matched?matchingRecipes():[];
+  $("productPicker").style.display=options.length>1?"flex":"none";
+  if(options.length>1){
+    $("productChoice").innerHTML=options.map(r=>{
+      const names=r.out.map(id=>COMPOUNDS.find(c=>c.id===id).name);
+      const label=names.length===2&&names[0]===names[1]?`${names[0]}×2`:names.join("＋");
+      return `<option value="${r.out[0]}">${label}${isPiercing({id:r.out[0]})?"（貫通）":""}</option>`;
+    }).join("");
+    $("productChoice").value=matched.out[0];
+  }
+  if(game.mode==="retreat"){
+    guide.textContent="【研究・退却モード】PLAYER FIELDから手札に戻したいカードを選択し「選択カードを手札に戻す（退却）」を押してください。";
+    preview.textContent=sel.length>0?`退却選択中: ${sel.map(c=>c.name).join("・")} (${sel.length}枚)`:"選択中: 0枚";
+  } else if(game.mode==="exchange"){
+    guide.textContent="【手札交換モード】引き直したいMAIN HANDまたはSUB HANDのカードを2枚まで選択し「選択した手札を交換確定」を押してください（今の手札にない種類が出ます）。";
+    preview.textContent=`交換選択中: ${game.selectedExchangeUids.length} / ${EXCHANGE_LIMIT}枚`;
+  } else if(matched){
+    const out=matched.out.map(id=>COMPOUNDS.find(c=>c.id===id)).filter(Boolean).map(c=>c.kind==="polymer"
+      ?`🛡️ ${c.name} [RANK ${c.rank} | ${getPolymerEffectText(c.rank,c.counterDmg)}]`
+      :`${c.name} [Lv.${c.lv} / ${getDamageByLevel(c.lv)}DMG]`).concat(matched.heal?[`${matched.heal}（HP+${HEAL}）`]:[]).join(" ＋ ");
+    preview.textContent=game.usedSynth?"このターンの合成は使用済みです":`✨ 反応成立：${matched.label} → ${out}`;
+  } else if(plan&&plan.support){
+    preview.textContent=`⚔️ 攻撃可能：${plan.attacker.name} (${getDamageByLevel(plan.attacker.lv)} DMG) ＋ ${plan.support.name} の支援 → 有効Lv.${plan.attacker.lv+plan.bonus}`;
+  } else if(sel.length===1&&sel[0].category==="main"){
+    const c=sel[0];
+    if(c.kind==="amino") preview.textContent=`🧬 アミノ酸 CLASS ${c.cls}：攻撃する化合物と一緒に選ぶと有効Lv+${c.cls}（単独では攻撃できません）`;
+    else if(c.kind==="polymer") preview.textContent=`🛡️ 防御シールド待機中：${c.name} (${getPolymerEffectText(c.rank,c.counterDmg)})`;
+    else if(!c.acted&&!game.usedAttack) preview.textContent=`⚔️ 攻撃可能：${c.name} (${getDamageByLevel(c.lv)} DMG)`;
+    else preview.textContent="このターンの攻撃は使用済みです";
+  } else {
+    preview.textContent=sel.length>0?`場を選択中 (${sel.length}枚): ${sel.map(c=>c.name).join(" ＋ ")}`:"";
+  }
+  $("btnSynthesize").textContent=game.usedSynth?"⚗️ 合成済み":"⚗️ 反応実行 (残り1回)";
+  $("btnAttack").textContent=game.usedAttack?"⚔️ 攻撃済み":"⚔️ 攻撃 (残り1回)";
+  $("btnSynthesize").disabled=game.over||game.mode!=="normal"||!matched||game.usedSynth;
+  const canAttack=!!plan;
+  $("btnAttack").disabled=game.over||!canAttack;
+  $("btnRetreatMode").disabled=game.over||(game.playerField.length===0&&game.mode!=="retreat");
+  $("btnConfirmRetreat").disabled=game.over||sel.length===0;
+  $("btnExchangeMode").disabled=game.over||game.usedExchange;
+  $("btnConfirmExchange").disabled=game.over||game.selectedExchangeUids.length===0;
+  $("btnEndTurn").disabled=game.over;
+}
+renderRecipeTable();
+renderMyReagents();
+initGame();
+restoreLast();
+</script>
+<script>
+/* ===== オンライン対戦（PeerJS / ルームコード） ===== */
+const PEER_SRC="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js", ROOM_PREFIX="organiclab51-";
+const net={active:false,peer:null,conn:null,myTurn:false,pending:false,isHost:false,sentCount:-1,session:0,oppRating:1000};
+const roomStatus=t=>{ $("roomStatus").textContent=t; };
+const send=msg=>{ if(net.conn&&net.conn.open) net.conn.send(msg); };
+
+function loadPeerLib(){
+  if(window.Peer) return Promise.resolve();
+  return new Promise((ok,ng)=>{
+    const s=document.createElement("script");
+    s.src=PEER_SRC; s.onload=ok; s.onerror=()=>{ s.remove(); ng(); };
+    document.head.appendChild(s);
+  });
+}
+function leaveRoom(){
+  net.session++;
+  if(net.peer) net.peer.destroy();
+  clockStop();
+  Object.assign(net,{active:false,peer:null,conn:null,myTurn:false,pending:false,sentCount:-1});
+  setLabels(false);
+}
+function setLabels(online){
+  document.querySelector(".hp-top strong.cpu").textContent=online?"相手":"CPU LAB";
+  document.querySelector("#cpuPanel .panel-title").firstChild.textContent=online?"相手の場 ":"CPU FIELD ";
+  document.querySelector('button[onclick="initGame()"].btn-sm').style.display=online?"none":"";
+}
+async function openRoom(isHost){
+  leaveRoom();
+  const session=net.session;
+  const code=isHost
+    ? Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]).join("")
+    : $("roomInput").value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){ roomStatus("6文字のルームコードを入力してください。"); return; }
+  roomStatus("接続中…");
+  try{ await loadPeerLib(); }
+  catch(e){ roomStatus("通信ライブラリを読み込めません。ネット接続を確認してください（Claudeの公開ページ内では使えません）。"); return; }
+  if(session!==net.session) return;
+  const peer=isHost?new Peer(ROOM_PREFIX+code):new Peer();
+  net.peer=peer; net.isHost=isHost;
+  const fail=text=>{ if(session!==net.session||net.active) return; leaveRoom(); roomStatus(text); };
+  peer.on("error",e=>fail(e.type==="peer-unavailable"?"そのルームは見つかりません。":`接続できませんでした（${e.type}）。もう一度お試しください。`));
+  peer.on("open",()=>{
+    if(isHost){ roomStatus(`ルームコード：${code}　相手の参加を待っています…`); return; }
+    bind(peer.connect(ROOM_PREFIX+code,{reliable:true}),session);
+    setTimeout(()=>fail("接続がタイムアウトしました。回線によっては接続できないことがあります。"),20000);
+  });
+  if(isHost) peer.on("connection",c=>{ if(net.conn){ c.on("open",()=>c.close()); return; } bind(c,session); });
+}
+function bind(conn,session){
+  net.conn=conn;
+  conn.on("open",()=>{ if(session===net.session) startOnline(); });
+  conn.on("data",m=>{ if(session===net.session&&m&&typeof m==="object") onMessage(m); });
+  conn.on("close",()=>{
+    if(session!==net.session||!net.active||game.over) return;
+    finishOnline("接続が切れました","相手との通信が終了しました。");
+  });
+}
+function startOnline(){
+  researchMode=false; net.oppRating=1000; net.rateReplied=false; net.active=true; clockReset();
+  send({t:"rate",r:profile?(profile.stats.rating??1000):1000}); net.myTurn=net.isHost; net.pending=false; net.sentCount=-1; net.sentHP=null;
+  initGame();
+  game.cpuHand=[];
+  $("logBox").innerHTML="";
+  setLabels(true);
+  addLog(`オンライン対戦開始！ ${net.myTurn?"あなたが先攻です。":"相手が先攻です。"}`,"sys");
+  $("home").style.display="none";
+  renderAll();
+}
+/* ===== 持ち時間（5分 → 1手10秒の秒読み） ===== */
+const CLOCK={main:300,byo:10};
+const clk={you:{bank:300,byo:10},opp:{bank:300,byo:10},last:0,lastSend:0,timer:null};
+const fmt=t=>{ t=Math.max(0,Math.ceil(t)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); };
+function clockText(c){ return c.bank>0 ? fmt(c.bank) : "秒読み "+Math.max(0,Math.ceil(c.byo))+"秒"; }
+function clockReset(){
+  clk.you.bank=clk.opp.bank=CLOCK.main; clk.you.byo=clk.opp.byo=CLOCK.byo; clk.last=Date.now();
+  if(!$("clockBar")) document.querySelector(".turn-badge").insertAdjacentHTML("afterend",'<div id="clockBar" role="timer" aria-label="持ち時間" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="clockYou"></span><span id="clockOpp"></span></div>');
+  clockStop(); clk.timer=setInterval(clockTick,200); clockTick();
+}
+function clockStop(){ if(clk.timer){ clearInterval(clk.timer); clk.timer=null; } }
+function clockTick(){
+  const now=Date.now(), dt=Math.max(0,(now-clk.last)/1000); clk.last=now;
+  if(!net.active||game.over){ clockDraw(); return; }
+  const c=net.myTurn?clk.you:clk.opp;
+  if(c.bank>0){ c.bank-=dt; if(c.bank<=0){ c.bank=0; } }
+  else c.byo-=dt;
+  clockDraw();
+  if(net.myTurn&&now-clk.lastSend>1000){ clk.lastSend=now; send({t:"clk",bank:Math.round(clk.you.bank*10)/10,byo:Math.round(clk.you.byo*10)/10}); }
+  if(net.myTurn&&c.bank<=0&&c.byo<=0&&!net.pending){ addLog("⏰ 時間切れ：ターンを自動終了しました。","sys"); endTurn(); }
+}
+function clockDraw(){
+  const y=$("clockYou"), o=$("clockOpp"); if(!y) return;
+  y.textContent=(net.myTurn?"▶ ":"")+"あなた "+clockText(clk.you); o.textContent=(!net.myTurn?"▶ ":"")+"相手 "+clockText(clk.opp);
+  [[y,clk.you,net.myTurn],[o,clk.opp,!net.myTurn]].forEach(([e,c,act])=>{
+    e.style.cssText="font-size:15px;font-weight:bold;padding:3px 10px;border-radius:999px;border:2px solid "+(act?"#ffd166":"#2e4d80")+";background:"+(act?"rgba(255,209,102,.15)":"transparent")+";color:"+((c.bank<=0&&c.byo<=3)?"#ff6b6b":(c.bank<=0?"#ffd166":"#dbeafe"));
+  });
+}
+function finishOnline(title,msg){
+  game.over=true; clockStop();
+  $("gameOverTitle").textContent=title; $("gameOverMsg").textContent=msg;
+  $("gameOverBox").style.display="block";
+  renderAll();
+}
+const hpValue=v=>Math.max(0,Math.min(100,Number(v)||0));
+function onMessage(m){
+  if(m.t==="field"){
+    const n=Math.max(0,Math.min(MAX_FIELD,m.n|0));
+    game.cpuField=Array.from({length:n},()=>({}));
+    renderAll();
+  } else if(m.t==="clk"){
+    if(!net.myTurn){ clk.opp.bank=Math.max(0,Math.min(CLOCK.main,Number(m.bank)||0)); clk.opp.byo=Math.max(0,Math.min(CLOCK.byo,Number(m.byo)||0)); }
+  } else if(m.t==="rate"){
+    net.oppRating=Math.max(0,Math.min(4000,Number(m.r)||1000));
+    if(!net.rateReplied){ net.rateReplied=true; send({t:"rate",r:profile?(profile.stats.rating??1000):1000}); }
+  } else if(m.t==="hp"){
+    game.cpuHP=hpValue(m.hp);
+    renderAll();
+  } else if(m.t==="attack"&&!game.over&&!net.myTurn){
+    const o=COMPOUNDS.find(c=>c.id===m.id&&c.kind==="molecule");
+    if(!o) return;
+    const a=createMainCard(o);
+    const bonus=Math.max(0,Math.min(5,m.bonus|0));
+    a.effLv=a.lv+bonus; if(bonus) a.supName=String(m.sup||"アミノ酸").slice(0,20);
+    notifyAttack("相手",a);
+    const theirPolys=(Array.isArray(m.polys)?m.polys:[]).slice(0,MAX_FIELD).map(id=>COMPOUNDS.find(c=>c.id===id&&c.kind==="polymer")).filter(Boolean).map(o=>createMainCard(o));
+    const res=resolveAttackWithPolymerDefense(a,game.playerField,"CPU",theirPolys), blocked=res.blocked;
+    game.playerField=removePolymers(game.playerField,"あなた");
+    game.selectedFieldUids=game.selectedFieldUids.filter(u=>game.playerField.some(c=>c.uid===u));
+    if(!blocked){
+      const dmg=getDamageByLevel(a.lv);
+      game.playerHP=Math.max(0,game.playerHP-dmg);
+      showFx("damage",`あなたに -${dmg}`);
+      addLog(`相手の ${a.name} (Lv.${a.lv}) が攻撃！ ${dmg} ダメージ！`,"dmg");
+      checkVictoryState();
+    }
+    send({t:"result",defenderHP:game.playerHP,attackerHP:game.cpuHP,blocked,cbId:res.cb?res.cb.id:null});
+    renderAll();
+  } else if(m.t==="result"&&net.pending){
+    net.pending=false;
+    const before=game.playerHP;
+    game.cpuHP=hpValue(m.defenderHP); game.playerHP=hpValue(m.attackerHP);
+    const cbCard=m.cbId?COMPOUNDS.find(c=>c.id===m.cbId&&c.kind==="polymer"):null;
+    if(cbCard){
+      const k=game.playerField.findIndex(c=>c.id===cbCard.id);
+      if(k!==-1) game.playerField.splice(k,1);
+      showFx("counter",`↩️ カウンター返し！ ${cbCard.name}`);
+      addLog(`相手のシールドに防がれたが、${cbCard.name} (RANK ${cbCard.rank}) のカウンター返しで反撃を打ち消した！`,"shield");
+    } else if(m.blocked){
+      showFx("counter","🛡️ 相手のシールドに防がれた！");
+      addLog("攻撃は相手の高分子シールドに防がれた。","shield");
+      if(before>game.playerHP) showFx("damage",`あなたに -${before-game.playerHP}`);
+    } else { showFx("damage","相手にダメージ！"); addLog("攻撃が命中した！","dmg"); }
+    checkVictoryState();
+    renderAll();
+  } else if(m.t==="end"&&!net.myTurn&&!game.over){
+    net.myTurn=true;
+    if(typeof m.bank==="number") clk.opp.bank=Math.max(0,Math.min(CLOCK.main,m.bank));
+    clk.opp.byo=CLOCK.byo; clk.last=Date.now();
+    game.turn=Math.max(1,m.turn|0)+(net.isHost?1:0);
+    addLog("あなたのターンです。","sys");
+    showFx("attack","あなたのターン！");
+    renderAll();
+  }
+}
+
+/* 一人用の関数をオンライン時だけ差し替える */
+const solo={executeAttack,endTurn,renderAll,showHome,checkVictoryState};
+executeAttack=function(){
+  if(!net.active) return solo.executeAttack();
+  const plan=getAttackPlan(getSelectedFieldCards());
+  if(!plan) return;
+  const a=plan.attacker, sup=plan.support;
+  a.effLv=a.lv+plan.bonus; if(sup) a.supName=sup.name;
+  game.usedAttack=true; net.pending=true;
+  game.playerField=game.playerField.filter(c=>c.uid!==a.uid&&(!sup||c.uid!==sup.uid));
+  game.selectedFieldUids=[];
+  notifyAttack("あなた",a);
+  renderAll();
+  send({t:"attack",id:a.id,bonus:plan.bonus,sup:sup?sup.name:"",polys:game.playerField.filter(c=>c.kind==="polymer").map(c=>c.id)});
+};
+endTurn=function(){
+  if(!net.active) return solo.endTurn();
+  if(game.over) return;
+  Object.assign(game,{mode:"normal",selectedFieldUids:[],selectedExchangeUids:[],usedAttack:false,usedSynth:false,usedExchange:false});
+  while(game.mainHand.length<DRAW_MAIN_TARGET) game.mainHand.push(drawForHand());
+  refillSub();
+  net.myTurn=false;
+  clk.you.byo=CLOCK.byo; clk.last=Date.now();
+  addLog("ターン終了。相手の操作を待っています。","sys");
+  renderAll();
+  send({t:"end",turn:game.turn,bank:Math.round(clk.you.bank)});
+};
+["onDeployFromHand","onClickPlayerFieldCard","executeSynthesize","executeAttack","confirmRetreat","confirmExchange","toggleRetreatMode","toggleExchangeMode","endTurn"].forEach(name=>{
+  const fn=window[name];
+  window[name]=(...args)=>{ if(net.active&&(!net.myTurn||net.pending)) return; return fn(...args); };
+});
+renderAll=function(){
+  solo.renderAll();
+  if(!net.active) return;
+  if(!game.over){
+    $("statusGuide").textContent=net.myTurn?"【あなたのターン】":"【相手のターン】お待ちください…";
+    $("recipeMatchPreview").textContent=net.myTurn?$("recipeMatchPreview").textContent:"相手のターンです…";
+  }
+  if(!net.myTurn||net.pending) ["btnSynthesize","btnAttack","btnRetreatMode","btnExchangeMode","btnEndTurn"].forEach(id=>{ $(id).disabled=true; });
+  if(net.sentHP!==game.playerHP){ net.sentHP=game.playerHP; send({t:"hp",hp:net.sentHP}); }
+  if(net.sentCount!==game.playerField.length){ net.sentCount=game.playerField.length; send({t:"field",n:net.sentCount}); }
+};
+checkVictoryState=function(){
+  if(!net.active) return solo.checkVictoryState();
+  if(game.over||(game.playerHP>0&&game.cpuHP>0)) return;
+  const win=game.cpuHP<=0;
+  finishOnline(win?"VICTORY — 勝利！":"DEFEAT — 敗北",win?"相手のHPを0にしました！":"あなたのHPが0になりました。");
+  recordResult(win);
+};
+showHome=function(){ leaveRoom(); roomStatus(""); solo.showHome(); };
+document.querySelector("#gameOverBox button").onclick=()=>{ if(net.active) showHome(); else initGame(); };
+document.querySelectorAll("#home > button").forEach(b=>b.addEventListener("click",leaveRoom));
+</script>
+</body>
+</html>
